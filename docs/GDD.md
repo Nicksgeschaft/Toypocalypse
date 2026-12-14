@@ -1,28 +1,583 @@
-# Toypocalypse – Game Design (Kurzfassung)
+# Toypocalypse – Game Design Document
 
-Volles Dokument: https://claude.ai/artifact/DLfBvo1JBkKYBJvBs1vV9p
+Dec 14, 2026 · @Nick · Version 0.1
 
-## Kern
-- 1–4 Spieler, Koop, Top-down, Waffen feuern automatisch
-- Run: 15:00 überleben, dann Boss; Wut nach 5 min
-- Level-up: Spiel pausiert, 3 Karten (Waffe/Passiv), 30 s
-- 5 Waffenplätze, Stufe 1–5, Evolution = Stufe 5 + passendes Passiv + Bonus-Karte
-- Passive: 3 Plätze (bis 6), Stufe 1–5
-- Gold bleibt nach jedem Run, dauerhafte Upgrades im Menü
+## Vision & Pitch
 
-## Setting
-Spielzeuge gegen Glitch-Monster aus Konsole, Handy und TV.
-Level: Kinderzimmer, Garten, Dachboden, Wohnzimmer.
+Toypocalypse ist ein Koop-Bullet-Heaven für 1–4 Spieler in Unity, dessen Kern-Gameplay 1:1 dem Modus *Swarm* aus League of Legends folgt – mit komplett eigenem Setting, eigenen Figuren, eigenen Assets und einem deutlich stärkeren Koop-Teil.
 
-## Koop-Extras
-- Effekt-Kombos zwischen Spielern (Nass + Geladen = Kurzschluss usw.)
-- Team-Leiste "Spielkiste" mit Team-Ultimate
-- Geist-Modus statt Herumsitzen nach dem Tod
-- Karten an Mitspieler verschenken
-- Koop-Waffen: Dosentelefon, Staffelstab, Picknickdecke
-- Augmente per Team-Abstimmung bei 5:00 und 10:00
+**Pitch:** Lebendige Spielzeuge verteidigen das Kinderzimmer gegen Monster, die aus Konsolen, Handys und Bildschirmen kriechen. Jeder Sieg holt ein Stück echtes Spielen zurück.
 
-## Technik
-- Unity 6 URP, Netcode for GameObjects + Relay + Lobby
-- Horde in Arrays (Jobs/Burst), GPU-Instancing, Snapshots an Clients
-- Alle Werte als ScriptableObjects
+**Was gleich bleibt wie in Swarm**
+
+- Laufen mit WASD, Waffen feuern automatisch, zwei aktive Fähigkeiten plus eine passive Fähigkeit pro Figur
+- Überleben bis 15:00, dann Boss besiegen; ein Run dauert real 20–25 Minuten
+- Gemeinsame EP, Level-up pausiert das Spiel und bietet 3 Karten (Waffen oder Passive)
+- 5 Waffenplätze, Waffen bis Stufe 5, Evolution über das passende Passiv
+- Gold bleibt nach jedem Run, dauerhafte Upgrades im Menü, Ziele schalten Inhalte frei
+- Vier Level in fester Reihenfolge, je mit einer Megastruktur und einem Boss
+
+**Was wir anders machen**
+
+- Eigenes Setting und eigene Assets, keine Inhalte aus League
+- Koop ist der Kern statt Beiwerk: Kombos zwischen Waffen, Team-Fähigkeiten, Koop-Türme, kein Herumsitzen beim Tod (Abschnitt „Koop“)
+- Keine Boost- oder Quest-Türme (Miss-Fortune- und Yuumi-Pendant) in Version 1
+
+**Plattform:** PC (Windows), Release zuerst auf itch.io; Online-Koop über Lobby mit Code.
+
+## Setting & Ton
+
+Die Spielzeuge eines Kinderzimmers kämpfen gegen den **Glitch**: digitale Spielemonster, die aus dem Fernseher, der Konsole und dem Tablet ins Haus quellen und alles in Pixel, Polygone und Ladebalken verwandeln. Wer gewinnt, holt das Zimmer Stück für Stück ins Analoge zurück.
+
+**Ton:** bunt, verspielt, leicht ironisch – Toy-Story-Gefühl trifft Retro-Game-Parodie. Kein Horror, keine Kritik am Spielen an sich: die Monster stehen für die nervigen Seiten moderner Spiele (Lootboxen, Pop-up-Werbung, Lag, Energie-Timer, Daily-Login).
+
+**Visueller Kontrast als Lesbarkeitsregel**
+
+- Spielzeuge: warme Materialien (Stoff, Holz, Blech, Plastik), weiche Formen, handgemachte Details wie Nähte und Kratzer
+- Glitch-Monster: kühle Neonfarben, harte Kanten, Pixel- und Polygon-Look, Scanlines, flackernde Umrisse
+- So erkennt man in einer Horde von 500 Gegnern sofort, was Freund und was Feind ist
+
+**Maßstab:** Die Kamera ist auf Spielzeughöhe. Möbel sind Gebirge, ein Teppich ist eine Stadt, eine Murmel ist ein Felsbrocken.
+
+**Art-Stil: Low Poly mit warmen Farben, ähnlich Albion Online und Synty-Packs. Qualitätsanspruch AAA, trotz kleinem Team.** Klare Silhouetten, wenige Polygone, Farben aus einer gemeinsamen Paletten-Textur. Spielzeuge bekommen warme, matte Farben und sichtbare Bauteile (Nähte, Nieten, Räder), Glitch-Monster kühle Neonfarben und flackernde Emission. Das hält die Horde günstig und lesbar.
+
+**Erzählweise:** keine Zwischensequenzen in Version 1. Story kommt über Level-Design, Boss-Intros und kurze Sprüche der Figuren (Show statt Tell).
+
+## Core Loop
+
+```mermaid
+flowchart LR
+    A[Laufen, ausweichen] --> B[Gegner besiegen] --> C[EP sammeln] --> D[Level-up: 1 von 3]
+    D -- nächste Welle, stärkere Gegner --> A
+    D -- nach mehreren Level-ups --> E[Stufe 5 + Passiv] --> F[Evolution per Karte] --> G[Boss bei 15:00] --> H[Gold → Upgrades]
+    H -- nächster Run, dauerhaft stärker --> A
+```
+
+Im Run dreht sich alles um Laufen, Sammeln und Level-ups; der Build wächst bis zur Evolution und zum Boss. Nach jedem Run, ob Sieg oder Niederlage, wird Gold in dauerhafte Upgrades gesteckt.
+
+## Steuerung, Kamera, Stats
+
+Gesteuert wird wie in Swarm: Laufen ist die Hauptaufgabe, Waffen feuern von selbst, nur die Fähigkeiten brauchen Eingaben.
+
+| Aktion | Tastatur/Maus | Controller |
+| --- | --- | --- |
+| Laufen | WASD | linker Stick |
+| Zielen (manuell) | Maus | rechter Stick |
+| Auto-Zielen an/aus | C | rechter Stick drücken |
+| Fähigkeit 1 (ab Level 3) | E | RB |
+| Ultimate (ab Level 6) | R | RT |
+| Ping / Koop-Signal | mittlere Maustaste | LB |
+| Scoreboard | Tab | Select |
+
+**Kamera:** Top-down, schräg von oben (ca. 55°), feste Rotation, pro Spieler eigene Kamera. Kein Nebel des Krieges.
+
+**Auto-Zielen:** wählt das nächste Ziel in Reichweite; manuelles Zielen zeigt mit Maus oder Stick.
+
+**Basiswerte (aus Swarm übernommen, Einheiten in Unity: 100 Swarm-Einheiten = 1 m)**
+
+| Stat | Startwert | Stapelung |
+| --- | --- | --- |
+| Bewegungstempo | 3,5 m/s | multiplikativ |
+| Aufsammelradius | 1,0 m | multiplikativ |
+| Krit-Chance | 5 % | additiv |
+| Krit-Schaden | 200 % | multiplikativ |
+| Max. Leben | je Figur | multiplikativ |
+| Rüstung | je Figur | multiplikativ |
+| Regeneration | je Figur, HP/s | additiv |
+| Schaden | 100 % | multiplikativ |
+| Abklingtempo | 0 | additiv |
+| Projektilanzahl | +0 | additiv |
+| Fläche | 100 % | multiplikativ |
+| Dauer | 100 % | multiplikativ |
+| EP-Gewinn | 100 % | multiplikativ |
+| Gold-Gewinn | 100 % | multiplikativ |
+
+Regel wie im Original: Boni aus derselben Quellenart stapeln multiplikativ, flache Werte (Abklingtempo, Krit-Chance, Regeneration, Projektilanzahl) additiv.
+
+## Spielfiguren
+
+Acht Spielzeuge, zwei davon von Anfang an spielbar; jedes hat eine Signaturwaffe, eine passive Fähigkeit, Fähigkeit 1 (ab Level 3) und eine Ultimate (ab Level 6). Anders als in Swarm hat jede Figur zusätzlich eine **Koop-Rolle** und einen **Team-Effekt**, der Mitspielern in der Nähe hilft.
+
+| Spielzeug | Rolle | Grundidee | Signaturwaffe | Passiv | Fähigkeit 1 (E) | Ultimate (R) | Team-Effekt | Freischaltung |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Rivet | Fernkampf | Aufzieh-Kaninchen aus zerkratztem Blech | Nagelpistole: elektrische Nägel aufs nächste Ziel, setzen „Geladen“ | Aufziehschlüssel: solange aufgezogen +30 % Tempo und Feuerrate, läuft in 20 s ab, Nachladen per Taste | Ohren-Peilung: Ohren markieren die 5 stärksten Gegner, Nägel suchen sie | Überdreht: Schlüssel auf Maximum, 8 s doppelte Feuerrate, Nägel springen über | Mitspieler können seinen Schlüssel im Vorbeilaufen aufziehen (1 s daneben stehen) | Level 1 auf Story beenden |
+| Knuckle | Tank | Kuschelgorilla, ehemaliger Spielzimmer-Boxchampion | Stoffarm-Schwinger: überlange Arme schlagen im weiten Halbkreis | Champion-Herz: +1 % Max. Leben pro Level, Treffer auf ihn stoßen Gegner zurück | Greifhaken: Arm zieht eine Gegnergruppe heran und verspottet sie | K.-o.-Runde: 6 s Schlagserie, kann nicht weggestoßen werden | Huckepack: trägt gefallene Verbündete auf dem Rücken, die Wiederbelebung läuft dabei weiter | Start |
+| Bathy | Unterstützer | Gummi-Oktopus aus der Badewanne, hält sich für einen Tiefseearzt | Seifenblasen: heilen Verbündete, platzen an Gegnern und machen sie „Nass“ | Dr. Tiefsee: jede Heilung gibt dem Ziel kurz +10 % Rüstung | Saugnapf-Griff: hält bis zu 8 Gegner 2 s fest („Klebrig“) | Sprechstunde: Tintenzone heilt das Team 5 % Leben/s, Gegner darin werden nass | Heilung, „Nass“ und „Klebrig“ für Kombos | Start |
+| Clatterjaw | Nahkampf | hölzernes Nachzieh-Krokodil mit klappernden Rädern | Klapperbiss: Biss nach vorn, durchschlägt eine Gegnerreihe | Volldampf: wird beim Geradeauslaufen bis +40 % schneller, Biss-Schaden steigt mit | Wagenkette: schleudert den gegliederten Körper im Kreis („Wucht“) | Entgleist: rast 6 s wie ein Zug durch die Horde | Mitspieler können bei der Ultimate als Waggons aufspringen und mitfahren | 500 Gegner mit Nahkampfwaffen besiegen |
+| Jack Zero | Flächenschaden | kaputter Schachtelteufel, der nicht mehr in seine Box passt | Überraschungsbox: Box explodiert nach kurzer Verzögerung | Lockere Feder: jeder 5. Angriff ist eine zufällige Überraschung (doppelte Explosion, Konfettiregen, Mini-Boxen) | Federsprung: springt zu einem Zielpunkt, Aufprallschaden, lässt eine Sprungfeder liegen | Kiste auf!: riesige Box, aus der 3 s lang Konfettibomben regnen | Mitspieler, die auf seine Sprungfeder treten, werden aus der Horde katapultiert | Level 2 auf Story beenden |
+| Crash | Beweglich | bemalter Stunt-Dummy auf einem einzelnen Rollschuh | Rammschuh: jeder Zusammenstoß mit Gegnern macht Schaden | Crashtest: jede Kollision +1 % Schaden (bis 50 Stapel, verfallen nach 4 s ohne Kollision) | Stunt-Dash: schneller Dash, prallt an Gegnern und Wänden ab | Vollcrash: 5 s unverwundbar, jede Kollision explodiert | prallt er an einem Mitspieler ab, bekommen beide 3 s +30 % Tempo | 3 Waffen auf Stufe 5 in einem Run |
+| Maribel | Kontrolle | alte Marionetten-Ballerina mit abgeschnittenen Fäden | Nadeldegen: schnelle Stiche, ziehen Fäden durch Gegner | Pirouette: nach jedem 10. Treffer eine Drehung mit Flächenschaden | Fadenspiel: näht bis zu 6 Gegner zusammen, Schaden an einem trifft alle | Puppenspielerin: übernimmt 8 s eine Elite, die für das Team kämpft | Faden verbindet zwei Teammitglieder, Gegner auf der Linie nehmen Schaden | 10 Mitspieler wiederbeleben |
+| Gale | Fernkampf, Glaskanone | Drachenflieger in Gestalt eines Stoffdrachen | Drachenschnur: Schnur schneidet im Bogen durch Horden | Im Wind: fliegt über Gelände, weicht 10 % der Treffer aus | Aufwind: hebt ab, 1,5 s unangreifbar | Sturmfront: Windstöße schieben die Horde weg und wirbeln sie auf („Gewirbelt“) | Rückenwind: Mitspieler hinter ihm bekommen +15 % Tempo | Level 3 auf Hard beenden |
+
+Die acht Figuren sind Entwürfe, nicht festgelegt. Sie zeigen den Stil, in dem alle Spielzeuge gebaut werden.
+
+**Stilregeln für Spielzeuge**
+
+- Ein klares, altes Spielzeug-Vorbild (Aufziehtier, Schachtelteufel, Nachziehtier, Marionette) statt eines generischen Helden
+- Ein Makel mit Geschichte: zerkratzt, kaputt, Fäden abgeschnitten, passt nicht mehr in die Box
+- Eine kleine Selbsttäuschung oder Vergangenheit als Persönlichkeit (hält sich für einen Tiefseearzt, ehemaliger Boxchampion)
+- Der Kampfstil kommt direkt aus dem Spielzeug: Ohren als Zielsystem, Aufziehschlüssel als Tempo, Räder als Anlauf
+- Ein kurzer, englisch klingender Name, der zum Material oder zur Bewegung passt (Rivet, Clatterjaw, Gale)
+- Jede Figur hat mindestens eine Mechanik, die Mitspieler direkt nutzen können
+
+**Balancing-Vorbild aus Swarm**
+
+Jedes Spielzeug übernimmt Grundwerte und Zahlen eines Swarm-Champions mit ähnlicher Rolle. Swarm-Figuren haben keine Grund-Regeneration, also starten alle Spielzeuge mit 0 Leben/s. Werte in Swarm-Einheiten, „→“ = Stufe 1 bis 5, „Level“ = Spielerlevel im Run.
+
+| Figur | Vorbild | Max. Leben | Rüstung | Signaturwaffe (Vorbild-Werte) |
+| --- | --- | --- | --- | --- |
+| Rivet | Jinx | 1000 | 0 | Abklingzeit 2,5 s, 3 → 7 Salven à 20 Schaden; Evolution: 1,25 s, Salven durchschlagen |
+| Knuckle | Leona | 1000 | 25 | Kegel 550, Abklingzeit 2,75 → 1,75 s, 40 → 180 Schaden |
+| Bathy | Seraphine | 1000 | 0 | Abklingzeit 3 → 2 s, 90 → 170 Schaden, 1 → 5 Wellen, 80 % Verlangsamung für 4 s |
+| Clatterjaw | Riven | 1000 | 20 | lädt durch Laufen (8 pro 25 Einheiten bis 100), +5 → 25 % Tempo, 65 → 245 Schaden, jeder 2. Einsatz schleudert hoch |
+| Jack Zero | Illaoi | 1500 | 15 | Abklingzeit 5 → 4 s, Aufprall 125 → 275, Objekt lebt 8 → 10 s und schlägt für 70 → 120 |
+| Crash | Briar | 1200 | 15 | Abklingzeit 2 → 1,6 s, 25 → 145 Schaden, Radius 300 (+10 → 50 %), 200° Winkel |
+| Maribel | Aurora | 1000 | 0 | Abklingzeit 3 s, 1 → 3 Geschosse, 20 → 60 pro Durchgang, jeder 3. Einsatz 110 → 210 |
+| Gale | Yasuo | 1000 | 10 | lädt 25/s und 100 pro Dash; bei 100 Ladung 1/3/3/5/5 Wirbelwinde à 120/120/150/150/180 |
+
+| Figur | Passiv (Vorbild-Zahlen) | Fähigkeit 1 (E) | Ultimate (R) |
+| --- | --- | --- | --- |
+| Rivet | 70 Kills oder 1 Elite: 8 s +150 Abklingtempo und Tempo-Schub | 8 s Abklingzeit, 9 Geschosse à 49 (+6/Level) | 50 s, 450 (+50/Level), bis +200 % gegen angeschlagene Gegner |
+| Knuckle | Fläche wächst mit Rüstung und Leben | 17 s, +100 % Rüstung, Schild 25 % Max. Leben für 3 s, Explosion 160 (+15/Level) | 80 s, 180 (+20/Level), 3 s Betäubung |
+| Bathy | 25 % Chance, Projektile zu wiederholen | 16 s, Team-Schild 345 (+5/Level) für 3 s, Radius 800, +100 % Tempo | 90 s, Verbündete 3 s unverwundbar, Gegner 2,5 s festgehalten, 180 (+20/Level) |
+| Clatterjaw | Schild aus 25 % des verursachten Schadens | 8 s, Dash, 135 (+15/Level), 2 s Betäubung | 100 s, 15 s lang +100 % Tempo und stärkere Signaturwaffe, 90 (+10/Level) pro Welle |
+| Jack Zero | Team-Regeneration +10 Leben/s pro eigenem Objekt in der Nähe | 2 Ladungen, je 12 s, 100 (+5/Level), 1,5 s hochgeschleudert | 90 s, 490 (+10/Level), 8 s +150 Abklingtempo, 6 Objekte |
+| Crash | bis +60 % Schaden und +100 % Tempo je nach fehlendem Leben | 17 s, 6 s lang 25 % weniger Schaden (50 % unter halbem Leben), Heilung 40 % Max. Leben | 120 s, Sturz über die ganze Karte, 140 (+10/Level) |
+| Maribel | alle 7 Level ein Begleiter, 18 (+2/Level) Schaden, 4 s Verlangsamung | 15 s, Dash, 2,5 s unverwundbar, 70 (+10/Level) | 90 s, Zone 8 s, 135 (+15/Level), Rand betäubt 1,5 s |
+| Gale | +15 % Krit-Chance | 3 Ladungen, je 10 s, Schild 150 (+10 % Max. Leben), 45 / 95 (+5/Level) | 25 s, Windwand 5 s, schleudert Gegner hoch, zerstört Geschosse |
+
+Die eigenen Ideen für Passiv, E und R bleiben, bekommen aber das Zahlenbudget ihres Vorbilds. Xayah ist frei für ein 9. Spielzeug.
+
+Quellen: Swarm-Seiten im LoL-Wiki: [Jinx](https://wiki.leagueoflegends.com/en-us/Swarm/Jinx), [Leona](https://wiki.leagueoflegends.com/en-us/Swarm/Leona), [Seraphine](https://wiki.leagueoflegends.com/en-us/Swarm/Seraphine), [Riven](https://wiki.leagueoflegends.com/en-us/Swarm/Riven), [Illaoi](https://wiki.leagueoflegends.com/en-us/Swarm/Illaoi), [Briar](https://wiki.leagueoflegends.com/en-us/Swarm/Briar), [Aurora](https://wiki.leagueoflegends.com/en-us/Swarm/Aurora), [Yasuo](https://wiki.leagueoflegends.com/en-us/Swarm/Yasuo)
+
+Alle Zahlen sind Startwerte für den Prototyp und werden im Playtest angepasst. Wie in Swarm dürfen mehrere Spieler dieselbe Figur wählen.
+
+## Waffen & Evolutionen
+
+20 Waffen bilden die 20 Swarm-Waffen nach (gleiches Verhalten, gleiche Startwerte), dazu kommen 3 neue Koop-Waffen. Jede Figur startet mit ihrer Signaturwaffe und nimmt bis zu 4 weitere auf (5 Plätze).
+
+**Regeln (wie Swarm)**
+
+- Waffe erneut wählen = nächste Stufe, maximal Stufe 5; Stufe 5 ist ein deutlich spürbarer Sprung, damit sich Ausbauen statt Streuen lohnt
+- Evolution, wenn: Waffe auf Stufe 5 **und** mindestens 1 Stufe des passenden Passivs **und** eine Bonus-Karte (Drop von Elites und Mini-Bossen) bietet sie an
+- Evolution ersetzt die Waffe dauerhaft durch eine stärkere Version
+- Werte in Swarm-Einheiten (100 Einheiten = 1 m in Unity); Abklingzeit in Sekunden; „→“ = Stufe 1 bis 5
+
+**Waffenliste mit Balancing-Startwerten**
+
+| Waffe | Swarm-Vorbild | Verhalten | Abklingzeit | Schaden | Menge | Evolution | Passiv |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Erbsenpistole | UwU Blaster | Schüsse aufs nächste Ziel | 1 → 0,5 | 45 → 65 | 1 → 3 Schüsse | Erbsen-MG: doppelte Feuerrate | Abklingtempo |
+| Konfetti-Kanone | Vortex Glove | rotierender Projektilstrom | 0,35 → 0,25 | 35 → 45 | 1 → 3 Ströme | Konfetti-Wirbel: zweiter Strom gegenläufig | Regeneration |
+| Windrädchen | Cyclonic Slicers | kreisende Klingen mit Rückstoss | 7 | 55 → 65 | 2 → 6 | Sturmwindrad: dauerhaft aktiv | Regeneration |
+| Wasserpistole | Gatling Bunny-Guns | Kegel, Schaden über Zeit | 5 | 60 → 380 DPS | 8 → 10 s | Feuerwehrschlauch: verlangsamt, dann Betäubung | Dauer |
+| Wunderkerzen | Searing Shortbow | Pfeile hinterlassen Brandflächen | 8 | 40 → 120 DPS | 1 → 5 | Feuerwerk: Flächen wachsen, keine Abklingzeit | Fläche |
+| Taschenlampe | Lioness's Lament | Lichtsicheln nach vorn | 6 → 3 | 60 → 200 | 2 → 4 | Flutlicht: Strahlen in beide Richtungen | Abklingtempo |
+| Knete-Minen | Ani-Mines | Minenring mit Zeitzünder | 7 → 5 | 60 → 160 | 3 → 5 | Knallknete: Nachexplosionen | Fläche |
+| Flummi | Anti-Shark Sea Mine | springt zwischen Gegnern | 6 → 2 | 50 → 170 | 3 → 5 Sprünge | Endlos-Flummi: springt, solange Ziele da sind | Schaden |
+| Dartpistole | Battle Bunny Crossbow | Pfeilkegel, skaliert mit Krit | 2,5 → 2 | 90 → 170 | 3 → 5 | Dart-Dauerfeuer: 25 Pfeile im Halbkreis | Krit-Chance |
+| Bumerang | Blade-o-rang | fliegt hin und zurück | 6 → 4 | 40 → 80 | 1 → 5 | Bumerang-Fächer: teilt sich auf | Bewegungstempo |
+| Bauklotz-Regen | Bunny Mega-Blast | Klötze fallen auf zufällige Gegner | 7 → 4 | 120 → 320 | 2 → 4 Ziele | Turmeinsturz: großer Schlusseinschlag | Krit-Chance |
+| Murmelschleuder | Echoing Batblades | durchschlägt, prallt von Wänden ab | 3 → 1,5 | 35 → 115 | 4 → 6 | Murmellawine: +25 % Schaden je Abpraller | Projektilanzahl |
+| Spielzeugeisenbahn | Final City Transit | Zug fährt durch Gegner | 9 → 5 | 125 → 925 | 1 | Express: Explosionen, Hochschleudern, Gold | Schaden |
+| Kühlakku | Iceblast Armor | blockt Schaden, Frost-Nova | 18 → 16 | 50 → 190 | Betäubung 2 → 4 s | Tiefkühlfach: Schild, friert beim Bruch | Rüstung |
+| Glitzerspur | Paw Print Poisoner | Giftspur beim Laufen | – | 60 → 300 DPS | 2,5 → 6,5 s | Glitzerbombe: Schild und Tempo | Bewegungstempo |
+| Nachtlicht | Radiant Field | Aura, skaliert mit Max. Leben | – | 20 → 180 DPS | Radius 220 → 380 | Kuschelglut: Gegner explodieren beim Tod | Max. Leben |
+| Batterie-Blitz | Statikk Sword | Blitz springt zu Gegnern mit meisten HP | 5,5 → 2,5 | 100 → 460 | 5 → 9 Ziele | Kurzschluss-Gewitter: Stromfelder | Max. Leben |
+| Aufzieh-Gorilla | T.I.B.B.E.R.S | Begleiter, der zuschlägt | 13 | 100 → 420 | 20 → 28 s | King-Size-Gorilla: größer, schneller | Dauer |
+| Stecker ziehen | The Annihilator | verzögerter Schlag, tötet normale Gegner | 100 → 60 | 1000 → 1800 | 1 | Stromausfall: größere EP-Kugeln, Gold-Chance | EP |
+| Aufzieh-Maus | YuumiBot | Drohne rammt Gegner, sammelt EP | 20 → 16 | 80 → 480 | 10 → 14 s | Mäusefamilie: lässt Heilpakete fallen | Aufsammelradius |
+
+**Neue Koop-Waffen** (wirken nur mit Mitspielern voll; solo bekommt man eine abgeschwächte Ersatzversion mit einer KI-Spielzeugfigur als Partner)
+
+| Waffe | Verhalten | Abklingzeit | Schaden | Evolution | Passiv |
+| --- | --- | --- | --- | --- | --- |
+| Dosentelefon | Schnur zum nächsten Mitspieler, Gegner auf der Linie nehmen Schaden | dauerhaft | 40 → 160 DPS | Konferenzschaltung: verbindet alle Spieler zu einem Netz | Fläche |
+| Staffelstab | fliegt zum Mitspieler und zurück, jeder Fang +10 % Schaden (bis 10×) | 4 → 2 | 60 → 180 | Staffellauf: Stab wandert durch das ganze Team | Bewegungstempo |
+| Picknickdecke | Zone: Mitspieler regenerieren, Gegner werden langsamer | 12 → 8 | 20 → 100 DPS | Familienpicknick: Zone folgt dem Team | Regeneration |
+
+## Passive, Augmente & Figurenwerte
+
+Passive sind Stat-Boni mit 3 Plätzen zu Beginn, über Ziele erweiterbar auf 6. Sie lassen sich bis Stufe 5 stapeln und schalten Evolutionen frei. Werte pro Stufe sind aus Swarm übernommen.
+
+| Passiv | Swarm-Vorbild | Bonus pro Stufe | Evolution für | Start |
+| --- | --- | --- | --- | --- |
+| Füllwatte | Max Health | +150 Max. Leben | Nachtlicht, Batterie-Blitz | ja |
+| Blechhaut | Armor | +8 Rüstung | Kühlakku | ja |
+| Schärfer | Damage | +10 % Schaden | Flummi, Spielzeugeisenbahn | ja |
+| Pflaster | Health Regen | +4 Leben/s | Konfetti-Kanone, Windrädchen, Picknickdecke | nein |
+| Batterie | Ability Haste | +10 Abklingtempo | Erbsenpistole, Taschenlampe | nein |
+| Lupe | Area Size | +11 % Fläche | Knete-Minen, Wunderkerzen, Dosentelefon | nein |
+| Sanduhr | Duration | +12 % Dauer | Wasserpistole, Aufzieh-Gorilla | nein |
+| Sternsticker | EXP | +10 % EP | Stecker ziehen | nein |
+| Aufziehschlüssel | Move Speed | +9 % Tempo | Bumerang, Glitzerspur, Staffelstab | nein |
+| Magnet | Pickup Radius | +35 % Aufsammelradius | Aufzieh-Maus | nein |
+| Glückswürfel | Critical Chance | +8 % Krit-Chance | Dartpistole, Bauklotz-Regen | nein |
+| Ersatzteile | Projectile Count | +1/+1/+2/+2/+3 Projektile | Murmelschleuder | nein |
+
+Ist alles voll ausgebaut, bieten Level-ups stattdessen „+25 Gold“ oder „25 % Leben heilen“.
+
+**Augmente: dauerhafte Run-Boni mit Vor- und Nachteil**
+
+In Swarm gibt es Augmente nur über Yuumi-Quests. Die streichen wir, Augmente bleiben aber: Bei **5:00 und 10:00** öffnet sich eine **Glitch-Truhe**, das Team stimmt über 1 von 3 Augmenten ab (Gleichstand: zufällig). Das Augment gilt für alle. Startset (Swarm-Vorbild in Klammern):
+
+| Augment | Effekt |
+| --- | --- |
+| Glaskanone (Glass Cannon) | +40 % Schaden, −30 % Max. Leben |
+| Schwergewicht (Heavy Hitter) | +50 % Schaden, −30 Abklingtempo |
+| Riesenspielzeug (Larger Than Life) | +30 % Größe und Max. Leben, +6 Leben/s, −15 % Tempo |
+| Taschenformat (Bite Sized) | −30 % Größe, −20 % Max. Leben, +20 % Tempo, +36 Abklingtempo |
+| Dauerfeuer (Spray and Pray) | +4 Projektile, −35 % Schaden |
+| Munitionswahn (Bullet-Mania) | −20 % Schaden, +1 Projektil alle 6 Level |
+| Sparschwein (Death and Taxes) | 2 % Chance pro Kill auf Gold |
+| Hamsterer (Hoarder) | jedes Gold heilt 0,5 % Max. Leben |
+| Pausenbrot (Pescatarian) | 25 % Chance pro Kill auf ein Heilpaket |
+| Staubsauger (Pick-Me-Up) | −80 % Aufsammelradius, saugt regelmäßig alles ein |
+| Nahkampfprofi (Point Blank) | bis +30 % Schaden gegen nahe Gegner |
+| Scharfschütze (Long Range) | bis +30 % Schaden gegen ferne Gegner |
+| Panzerplatte (Juggernaut) | +20 Rüstung, +0,5 % Schaden pro Rüstung |
+| Kettenreaktion (Elite Bomber) | +30 % Schaden gegen Elites, sie hinterlassen eine Bombe |
+| Haustierliebe (Emotional Support Pet) | Begleiter machen 150 % Schaden |
+| Geburtstagsparty (Celebration!) | nach Level-up kurz mehr Schaden, Tempo, Fläche, Abklingtempo |
+| Spinnrad (Circle of Stats) | alle 8 s wechselt ein großer Bonus |
+| Ebbe und Flut (Ebb and Flow) | Abklingtempo schwankt zwischen −50 und +125 |
+| Anlauf (Gathering Speed) | −15 % Tempo, +3 % pro Level-up |
+| Überstunden (Uptime Upgrade) | +60 % Dauer |
+| Bande (neu, Koop) | +5 % Schaden pro Mitspieler im Umkreis von 8 m |
+| Erste Hilfe (neu, Koop) | Wiederbeleben dauert halb so lang, Wiederbelebte bekommen 100 % Leben |
+
+Die Grundwerte der Figuren stehen im Abschnitt Spielfiguren unter „Balancing-Vorbild aus Swarm“.
+
+Swarm-Figuren haben 1000–1500 Max. Leben, 0–25 Rüstung und keine Grund-Regeneration.
+
+## Gegner & Bosse
+
+Alle Gegner sind Glitch-Monster aus Videospielen. Wie in Swarm gibt es vier Stufen; sie laufen auf den nächsten Spieler zu, ihre Nahangriffe treffen immer, Fähigkeiten haben lange Vorwarnzeiten mit Bodenmarkierung und lassen sich ausweichen.
+
+| Stufe | Verhalten | Drops | Beispiele |
+| --- | --- | --- | --- |
+| Normal | klein, schnell, wenig Leben, kommen in Massen | EP-Kugel | Pixel-Schleim, Bug-Käfer, 8-Bit-Geist, Pop-up-Fenster, Ladekringel |
+| Elite | normale Gegner mit sehr viel Leben, leuchtender Umriss | Bonus-Karte, Gold, große EP-Kugel | Lootbox-Mimic, Lag-Phantom (teleportiert ruckartig), Werbebanner-Wand |
+| Mini-Boss | langsam, groß, harte Flächen- oder Einzelangriffe, Lebensbalken alle 1000 HP unterteilt | Bonus-Karte, viel Gold | Energie-Timer-Golem, Daily-Login-Drache, Mikrotransaktions-Kobold |
+| Boss | Ziel des Levels, kommt bei 15:00 | Sieg | siehe unten |
+
+**Boss-Regeln (wie Swarm):** 5 Minuten nach seinem Erscheinen wird der Boss wütend (+20 % Schaden für 30 s). Lebt er danach noch, löscht eine Nova alle Spieler aus. Bei Bossen mit zwei Phasen startet die Uhr mit Phase 2 neu.
+
+| Level | Boss | Kernmechanik | Swarm-Vorbild |
+| --- | --- | --- | --- |
+| 1 Kinderzimmer | **Der Wurm.exe**: riesiger Snake-Wurm aus Pixeln | gräbt sich durch den Teppich, taucht unter Spielern auf, Schwanz lässt Pixel-Fallen liegen | Rek'Sai |
+| 2 Garten | **Die Akku-Bestie**: wilde Handy-Kreatur, die bei leerem Akku rasend wird | Sturmangriffe in Linie, wird mit sinkendem Leben schneller | Briar |
+| 3 Dachboden | **Die Lootbox-Königin**: spuckt Elites aus Truhen | ruft Wellen, zieht Teile des Bodens weg, verwandelt Gegner in Elites | Bel'Veth |
+| 4 Wohnzimmer | **Der Endboss (Konsole)**: der Fernseher erwacht | Phase 1 Avatar im Raum, Phase 2 „Bluescreen“ flutet den Boden mit Pixelwasser (wie Aatrox' Ozean, stoppt bei halbem Raum) | Aatrox |
+
+**Was Swarm vorgibt:** Elites sind keine eigenen Gegner, sondern größere, leuchtende Varianten normaler Gegner. Sie erscheinen nicht auf der Minimap und haben keinen Lebensbalken. Mini-Bosse haben einen bildschirmbreiten Lebensbalken und eigene Angriffe; der erste in Swarm hat große Flächenangriffe und ein Passiv, das in seiner Nähe auslöst. Genaue Spawnzeiten und Gegnerlisten pro Map veröffentlicht keine Quelle.
+
+**Gegnerliste pro Level (Entwurf)**
+
+Jedes Level hat 5 normale Gegnertypen (jeder kann als Elite erscheinen) und 2 Mini-Bosse.
+
+| Level | Normale Gegner | Mini-Bosse |
+| --- | --- | --- |
+| 1 Kinderzimmer | Pixel-Schleim (langsam, hält viel aus), Bug-Käfer (schnell, schwach), 8-Bit-Geist (fliegt durch Möbel), Ladekringel (rollt in Linie), Pop-up-Fenster (bleibt stehen, schießt) | Energie-Timer-Golem (Flächenschläge, Aura verlangsamt in Nähe), Lootbox-Mimic (springt, spuckt Gegner aus) |
+| 2 Garten | Glitch-Ameisen (Schwärme), Pixel-Wespe (Sturzflug), Spam-Mail (teilt sich beim Tod), Lag-Schnecke (hinterlässt Verlangsamungsspur), Werbebanner (Wand, blockt Wege) | Daily-Login-Drache (Feuerlinien), Akku-Leech (saugt Leben, wird größer) |
+| 3 Dachboden | Staub-Polygon (zerfällt in kleine), Bluescreen-Fledermaus, Kabelschlange (fesselt), Patch-Notiz (verstärkt Gegner in der Nähe), Cheat-Code-Kobold (teleportiert) | Mikrotransaktions-König (wirft Münzfallen), Server-Spinne (Netze, ruft Bugs) |
+| 4 Wohnzimmer | Mischung aller vorherigen in stärkerer Stufe plus Fernbedienungs-Drohne (Fernkampf) | zwei Mini-Bosse aus früheren Leveln gleichzeitig |
+
+**Wellen-Kurve (Startwerte)**
+
+Swarm begrenzt auf etwa 550 aktive Gegner, in Spitzen fast 1000. Wellen sind datengetrieben und skalieren mit Spielerzahl und Schwierigkeit. Wir übernehmen das so:
+
+| Spielzeit | Ziel aktive Gegner (1 Spieler) | Mischung | Ereignis |
+| --- | --- | --- | --- |
+| 0:00–2:00 | 40 → 120 | 2 Typen, nur Normal | – |
+| 2:00–5:00 | 120 → 220 | 3 Typen, erste Elites (1 pro Minute) | 3:00 Mini-Boss 1 |
+| 5:00–8:00 | 220 → 320 | 4 Typen, Elites alle 40 s | 5:00 Glitch-Truhe, 7:00 Mini-Boss 2 |
+| 8:00–12:00 | 320 → 450 | 5 Typen, Gegnerstufe +1 | 10:00 Glitch-Truhe, 11:00 Mini-Boss 1 und 2 zusammen |
+| 12:00–15:00 | 450 → 550 | alle Typen, Stufe +2, Elites alle 20 s | Spitze vor dem Boss |
+| ab 15:00 | 150 | Boss plus kleine Unterstützung | Boss |
+
+Mehr Spieler: Zielanzahl ×1 / 1,6 / 2,2 / 2,8, gedeckelt bei 1000. Neue Wellen kommen wie in Swarm alle 45 s. Mini-Bosse erscheinen in Swarm regelmäßig, sind auf der Minimap rot markiert und stapeln sich, wenn man sie nicht tötet. Das übernehmen wir: der nächste kommt, egal ob der vorige noch lebt. Die genauen Zeitpunkte bleiben geschätzt.
+
+**EP-Kurve (Startwerte, eigene Annahme)**
+
+Swarm veröffentlicht seine EP-Kurve nicht. Ziel: etwa Level 40 bei 15:00, damit 5 Waffen und 3–4 Passive auf Stufe 5 möglich sind.
+
+```latex
+\text{EP bis zum nächsten Level} = 10 + 6\,(L-1) + 0{,}15\,(L-1)^2
+```
+
+Das ergibt rund 7700 EP gesamt bis Level 40. EP-Kugeln: normal 1, ab Stufe +1 2, ab Stufe +2 3; Elite 25; Mini-Boss 150.
+
+## Level & Megastrukturen
+
+Vier Level in fester Reihenfolge, jedes schaltet das nächste frei. Jedes Level hat eine Megastruktur, die das Team gemeinsam bedient, damit sie Positionierung und Absprache erzwingt.
+
+| Level | Ort aus Spielzeugsicht | Megastruktur | Wirkung | Koop-Twist | Swarm-Vorbild |
+| --- | --- | --- | --- | --- | --- |
+| 1 Kinderzimmer | Teppich-Stadt, Bauklotztürme, Bettgebirge | Spieluhr | heilt alle Spieler um 50 % Max. Leben, lange Abklingzeit | läuft doppelt so schnell an, wenn 2 Spieler die Kurbel drehen | Healing Fountain |
+| 2 Garten | Sandkasten, Gartenschlauch-Fluss, Rasenwald | Murmelbahn-Kanone | feuert 30 s lang Murmelsalven | ein Spieler lädt Murmeln nach (Sammelobjekte), ein zweiter zielt | Ion Cannon |
+| 3 Dachboden | Kisten-Labyrinth, Spinnweben, alte Konsolen | Gefriertruhe | betäubt Gegner in großem Radius, mittlere Abklingzeit | wird ausgelöst, wenn 2 Schalter gleichzeitig gedrückt werden | Freeze Bomb |
+| 4 Wohnzimmer | Sofa-Gebirge, Couchtisch-Plateau, Fernseher als Kulisse | Pixelflut (Gefahr) | Pixelwasser steigt, 50 Schaden alle 0,165 s bei Kontakt, stoppt bei halbem Raum | Team muss gemeinsam auf erhöhte Inseln ausweichen | Primordian Ocean |
+
+**Gelände (wie Swarm)**
+
+- Strukturgelände: Möbel und Spielzeug, Projektile fliegen durch, Dashes kommen drüber
+- Sperren: undurchdringbar, teils von Bossen oder Ereignissen erzeugt
+- Kartenrand
+
+**Zerstörbare Kisten** (Swarm: Pods): 100 HP, lassen Gold, ein Heilpaket (20 % Max. Leben für alle), einen Staubsauger (saugt 6 s lang alle EP-Kugeln ein) oder eine Knallerbse (große Explosion, 6 m Radius) fallen.
+
+## Run-Ablauf
+
+Ein Run dauert 15:00 Spielzeit plus Bosskampf, real etwa 20–25 Minuten, weil Level-ups pausieren.
+
+| Zeit | Ereignis |
+| --- | --- |
+| 0:00 | Start; normale Gegner spawnen sofort außerhalb des Startbereichs |
+| ab 1:00 | alle 45 s kommt eine neue Welle (wie Swarm), Spawnmenge und Gegnerstufe steigen; Elites mischen sich ein |
+| 3:00 | erster Mini-Boss |
+| 5:00 | erste Glitch-Truhe (Augment-Abstimmung) |
+| 7:00 | zweiter Mini-Boss |
+| 10:00 | zweite Glitch-Truhe |
+| 11:00 | dritter Mini-Boss |
+| 15:00 | Boss erscheint, Wut-Timer 5:00 läuft |
+
+**Level-up:** Das Spiel pausiert, jeder Spieler bekommt bis zu 3 Karten (Waffe oder Passiv) und hat 30 s Zeit. Es geht weiter, wenn alle gewählt haben. Level-Grenze 99, jedes Level-up gibt 10 Gold.
+
+**EP:** Besiegte Gegner lassen EP-Kugeln fallen; wer sie im Aufsammelradius einsammelt, gibt allen Mitspielern gleich viel EP.
+
+**Bonus-Karten** (Swarm: Access Cards): Drop von Elites und Mini-Bossen. Aufheben gibt jedem Spieler eine Gratis-Wahl mit 1 Angebot, das eine Evolution sein kann. Ist nichts mehr zu verbessern: 25 % Leben oder 25 Gold.
+
+**Glitch-Portale** (Swarm: Bel'Veth-Prüfungen): erscheinen zufällig. Das Team stellt sich in den Radius, um es zu aktivieren; mehr Spieler = schneller. Danach kommt ein Negativ-Ereignis oder eine Sonderwelle, Belohnung: EP, Gold und Bonus-Karten. Beispiele: „Lag“ (alle Spieler 20 s verlangsamt), „Server voll“ (doppelte Spawnrate), „Bossrush“ (zwei Mini-Bosse).
+
+**Gestrichen für Version 1:** Boost-Türme (Miss Fortune) und Quest-Türme (Yuumi). Augmente kommen stattdessen aus den Glitch-Truhen.
+
+## Koop: besser als Swarm
+
+In Swarm spielen vier Leute meist nebeneinander her: gemeinsam sind nur EP, Gold und das Wiederbeleben. Toypocalypse macht Zusammenspiel zum stärksten Weg zum Sieg, ohne Solo-Spieler zu bestrafen.
+
+**1. Effekt-Kombos zwischen Waffen**
+
+Waffen setzen Zustände. Trifft der Zustand eines Spielers auf den eines anderen, gibt es eine Reaktion. Zustände des gleichen Spielers lösen nichts aus, damit Kombos echtes Teamplay brauchen.
+
+| Zustand A | Zustand B | Reaktion |
+| --- | --- | --- |
+| Nass (Wasserpistole, Bathys Seifenblasen) | Geladen (Batterie-Blitz, Rivets Nagelpistole) | Kurzschluss: Blitz springt durch alle nassen Gegner |
+| Klebrig (Knete-Minen, Bathys Saugnäpfe) | Gewirbelt (Windrädchen, Gales Sturmfront) | Knäuel: Gegner kleben zu einem großen Klumpen zusammen, +50 % Flächenschaden |
+| Brennend (Wunderkerzen) | Nass | Dampf: Nebelfeld, Gegner darin verlieren ihr Ziel |
+| Gefroren (Kühlakku) | Wucht (Eisenbahn, Clatterjaws Wagenkette, Crash) | Zersplittern: dreifacher Schaden, Splitter treffen Umstehende |
+
+**2. Team-Leiste „Spielkiste“ (später, nicht in Version 1)**
+
+- Füllt sich durch Koop-Aktionen: Kombos, Wiederbeleben, Heilen anderer, Koop-Megastrukturen
+- Voll: ein Spieler löst die Team-Ultimate aus, alle Figuren springen 8 s in eine riesige Spielzeugkiste und kämpfen als ein gemeinsamer Riesen-Roboter (Steuerung: Bewegung beim Auslöser, jeder andere steuert einen Arm)
+
+**3. Kein Leerlauf beim Tod**
+
+- Wiederbeleben wie Swarm: 10 s im Kreis stehen, danach 4 s unverwundbar und 50 % Leben
+- Neu: Wer am Boden liegt, spielt als **Aufziehschlüssel-Geist** weiter: er kann EP-Kugeln einsammeln, Gegner markieren und Kisten antippen, macht aber keinen Schaden
+- Ohne Wiederbelebung: Respawn nach 15 s + 9 s pro Tod, maximal 60 s (wie Swarm)
+- Sind alle am Boden, ist der Run verloren
+
+**4. Geschenke beim Level-up**
+
+- Jeder Spieler darf pro Run 3-mal eine seiner Karten an einen Mitspieler verschenken, statt sie selbst zu nehmen
+- Hilft, wenn einem Mitspieler genau ein Passiv für seine Evolution fehlt
+
+**5. Koop-Waffen und Team-Effekte**
+
+- Dosentelefon, Staffelstab und Picknickdecke wirken nur mit anderen voll (Abschnitt Waffen)
+- Jede Figur hat einen Team-Effekt im Umkreis (Abschnitt Spielfiguren)
+- Team-Augmente wie „Bande“ und „Erste Hilfe“ belohnen Zusammenbleiben
+
+**6. Koop-Megastrukturen und Portale**
+
+- Megastrukturen sind mit 2 Spielern stärker oder brauchen sie (Abschnitt Level)
+- Glitch-Portale laden schneller, je mehr Spieler drinstehen
+
+**7. Kommunikation ohne Voice**
+
+- Ping-Rad: „Hierher“, „Gefahr“, „Brauche Hilfe“, „Kombo hier“, „Megastruktur“
+- Level-up-Bildschirm zeigt, welche Evolution jedem Mitspieler noch fehlt
+
+**Skalierung:** Gegneranzahl und Angriffe steigen mit der Spielerzahl (wie Swarm). Gold teilt sich das Team. Solo-Spieler bekommen für Koop-Inhalte eine Ersatzlösung (KI-Partner bei Koop-Waffen, einzelner Schalter bei Megastrukturen mit längerer Ladezeit).
+
+## Meta-Progression
+
+Gold bleibt nach jedem Run, egal ob Sieg oder Niederlage, und wird im Hauptmenü für dauerhafte Upgrades ausgegeben. Quellen: Level-ups, Kisten, Elites, Mini-Bosse, Glitch-Portale, Ziele.
+
+| Upgrade | Bonus pro Stufe | Max. Stufen |
+| --- | --- | --- |
+| Schaden | +10 % | 8 |
+| Rüstung | +5 | 5 |
+| Max. Leben | +10 % | 5 |
+| Regeneration | +3 Leben/s | 5 |
+| Bewegungstempo | +5 % | 4 |
+| Aufsammelradius | +25 % | 3 |
+| Fläche | +5 % | 4 |
+| Dauer | +5 % | 4 |
+| Krit-Chance | +5 % | 4 |
+| Abklingtempo | +5 | 5 |
+| EP | +5 % | 5 |
+| Projektile | +1 | 2 |
+| Gold-Multiplikator | +15 % | 3 |
+| Spielkisten-Ladung (neu) | +10 % schneller | 3 |
+
+**Aufziehkraft** (Swarm: Anima Power): nach allen Upgrades kaufbar, 3000 Gold pro Stufe, bis Stufe 100. Jede Stufe: +1 Abklingtempo, +1 % Schaden, +1 % Tempo, +1 % Aufsammelradius.
+
+**Ziele** schalten frei: Figuren, Waffen, Passive, zusätzliche Passiv-Plätze (bis 6), Augmente und die nächste Schwierigkeit. Alle Ziele einer Schwierigkeit erledigt = nächste Schwierigkeit offen.
+
+## Schwierigkeit & Balancing-Startwerte
+
+Drei Schwierigkeiten wie in Swarm, freigeschaltet in Reihenfolge.
+
+| Multiplikator | Story | Hard | Extreme |
+| --- | --- | --- | --- |
+| Gegner-Leben | 1× | 3× | 7× |
+| Gegner-Angriffsschaden | 1× | 2× | 3× |
+| Gegner-Fähigkeitsschaden | 1× | 1,5× | 2× |
+| Gold-Einkommen | 1× | 1,5× | 2,25× |
+
+**Weitere Startwerte**
+
+- Level-up-Bildschirm: 3 Karten, 30 s Zeitlimit
+- Waffen: 5 Plätze, Stufe 1–5; Passive: 3 Plätze (bis 6), Stufe 1–5
+- Boss: kommt bei 15:00, Wut nach 5:00 (+20 % Schaden für 30 s), danach Team-Nova
+- Wiederbeleben: 10 s, danach 4 s unverwundbar, 50 % Leben
+- Respawn: 15 s + 9 s pro Tod, maximal 60 s
+- Kisten: 100 HP, Heilpaket 20 % Max. Leben für alle
+- Spielerzahl-Skalierung von Gegneranzahl: Startwert 1 / 1,6 / 2,2 / 2,8 (eigene Annahme, im Playtest prüfen)
+
+Alle Balancing-Werte liegen als ScriptableObjects im Projekt, damit sie ohne Code-Änderung angepasst werden können. Eine Sheets-Tabelle als Balancing-Master kommt später dazu.
+
+## Technik & Repo
+
+Unity 6 mit URP, Koop von Anfang an mitgedacht, Inhalte komplett datengetrieben.
+
+**Kernentscheidungen**
+
+- **Netzwerk:** Netcode for GameObjects 2 mit dem Multiplayer-Services-Paket (Sessions: Lobby und Relay in einer API). Lobby-System von Anfang an: Session erstellen, per Code oder aus einer Liste beitreten, Figur wählen, Bereit-Status. Host ist autoritativ, kein eigener Server. Steam (Freunde einladen) kommt später als zweiter Weg in dieselbe Lobby. Kein lokaler Koop.
+- **Gegner-Horde:** keine GameObjects pro Gegner. Der Host simuliert alle Gegner in Arrays mit Jobs und Burst; Clients bekommen kompakte Snapshots (ID, Position, HP-Stufe) mehrmals pro Sekunde und interpolieren. Ziel wie Swarm: etwa 550 aktive Gegner, Spitzen bis 1000 abfangen, 60 FPS.
+- **Rendering der Horde:** GPU-Instancing (Graphics.RenderMeshInstanced) mit Vertex-Animation-Texturen statt Animator.
+- **Projektile:** ebenfalls in Arrays; nur Spieler-Eingaben, Level-up-Wahlen und Ereignisse laufen über RPCs.
+- **Daten:** Waffen, Passive, Augmente, Figuren, Gegner, Wellen und Level als ScriptableObjects; keine Werte im Code.
+- **Determinismus light:** Spawn-Wellen nutzen einen gemeinsamen Seed, damit wenig Daten fließen müssen.
+
+**Lehren aus Riots Technik-Blog zu Swarm**
+
+- **Wegfindung als Flowfield:** A\* mit Gegner-Kollision wurde bei vielen Gegnern fast quadratisch teurer. Riot nutzt eine Kostenkarte, die von den Spielern aus nach außen wächst; Gegner laufen einfach bergab. Jede Zelle merkt sich, welcher Spieler das Ziel ist. Kollision stempeln die Gegner in die Karte.
+- **Bewegung Zelle für Zelle:** hat Abweichungen zwischen Server und Client behoben.
+- **Buffs gebündelt:** Buffs waren im frühen Prototyp am teuersten. Normale Gegner tragen keine Buffs; Elites teilen sich einen Buff pro Gruppe, nur Bosse und Mini-Bosse haben eigene.
+- **Bandbreite:** 4-Spieler-Runden brauchten etwa 8× so viel Bandbreite wie Solo, weil der Spielerzustand synchronisiert wird. Früh messen.
+- **Partikel:** Der größte Engpass auf dem Client war die Partikelsimulation. VFX von Anfang an günstig halten.
+- **Messen pro Objekt:** Bestimmte Waffenkombinationen haben Geschosse ausgebremst. Frame-Zeit pro Waffe loggen.
+
+Quelle: [The Tech Behind Swarm](https://www.riotgames.com/en/news/the-tech-behind-swarm)
+
+**Repo** (vorgeschlagen: `Nicksgeschaft/toypocalypse`)
+
+```
+toypocalypse/
+  Assets/
+    _Project/
+      Scenes/          Boot, Lobby, Level_Kinderzimmer …
+      Scripts/
+        Core/          Run-Timer, Spielzustand, Events
+        Player/        Bewegung, Stats, Fähigkeiten
+        Weapons/       Waffenlogik, Evolutionen
+        Enemies/       Horde-Simulation (Jobs/Burst), Spawner
+        Coop/          Kombos, Spielkiste, Geist-Modus, Pings
+        Net/           Netcode, Lobby, Snapshots
+        UI/            HUD, Level-up, Menüs
+        Meta/          Gold, Upgrades, Ziele, Speicherstand
+      Data/            ScriptableObjects (Waffen, Passive, Augmente …)
+      Art/             eigene Modelle, Texturen, VFX
+      Audio/
+  docs/
+    GDD.md             Link zum Game Design Document
+  Packages/
+  ProjectSettings/
+  .gitignore           Unity-Vorlage
+  .gitattributes       Git LFS für Modelle, Texturen, Audio
+  README.md
+```
+
+## Lehren aus Swarm-Spielerfeedback
+
+Die größte Kritik an Swarm ist visuelles Chaos im Koop: Mit mehreren Spielern sieht man Boss-Angriffe nicht mehr, Ausweichen wird bedeutungslos. Weil Koop unser Kern ist, lösen wir das von Anfang an. Quelle: Review eines Spielers, der alle Figuren freigeschaltet und Extreme geschafft hat (Transkript, Juli 2024).
+
+| Problem in Swarm | Unsere Lösung |
+| --- | --- |
+| Effekte der Mitspieler verdecken alles | Mitspieler-Effekte halbtransparent, Einstellung 0–100 %, Standard 40 % |
+| zu viele kleine Geschosse | Partikel-Budget pro Waffe; lieber 3 Geschosse mit 20 Schaden als 6 mit 10; Flächenwaffen (Gorilla, Nachtlicht) mit dezentem Look |
+| Boss-Angriffe nicht erkennbar | Boss-Warnungen immer über allen Spieler-Effekten, in einer Farbe, die keine Spielerwaffe nutzt |
+| einige Bosse haben nur ein Angriffsmuster | jeder Boss mindestens 3 Angriffsmuster und eine zweite Phase; Vorbild ist der als am besten bewertete Boss (Briar) |
+| Tank (Leona) nimmt praktisch keinen Schaden | Rüstung mit abnehmendem Ertrag, Schadensreduktion bei 75 % gedeckelt; Knuckle im Playtest besonders prüfen |
+| Meta-Upgrades machen das Spiel nach wenigen Stunden zu leicht | Herausforderungs-Modi (siehe unten) |
+| Evolution blockiert, wenn die Passiv-Plätze schon voll sind | Level-up-Karte warnt, wenn ein Passiv den letzten Platz belegt und eine Evolution unmöglich macht |
+| Bewegungsfiguren (Riven) brauchen dauernd WASD | Auto-Laufen per Taste für alle, besonders Clatterjaw und Crash |
+| Anfangsruns frustrierend, weil Grundwerte fehlen | Regeneration bleibt Meta-Upgrade, aber die ersten 3 Runs geben doppeltes Gold |
+
+**Herausforderungs-Modi (nach Release)**
+
+- Spielzeug-Reset: Meta-Upgrades für einen Run abschalten
+- Dauerlauf: alle 4 Level hintereinander, ohne Pause
+- Hardcore: ein Leben fürs ganze Team
+- Ohne Treffer: Wertung nach erlittenem Schaden
+- Endlos: nach dem Boss geht es weiter, Gegner werden immer stärker, Bestenliste nach überlebter Zeit
+
+**Lehren aus der Entstehung von Swarm**
+
+Swarm begann im August 2022 als Freizeit-Prototyp eines VFX-Artists und wurde erst Anfang 2024 von einem eigenen Team fertig gebaut (Quelle: Reaction-Video zum Entwicklungsvideo des Erfinders Sirhaian).
+
+- **Klein anfangen:** Der erste Prototyp hatte in wenigen Wochen EP-Drops, Items und Musik, mit vorhandenen Einheiten als Gegnern. Erst später kamen eigene, leichte Gegner für die Performance. Für uns: M1 mit Platzhalter-Gegnern, Low-Poly-Modelle danach.
+- **WASD kam erst im zweiten Prototyp.** Bei über 100 ms Ping ruckelt die Bewegung spürbar. Für uns: Client-Vorhersage für die eigene Bewegung von Anfang an.
+- **Designer-Cheat-Menü:** Riot hatte ein Menü zum Testen (Waffen geben, Gegner spawnen, Zeit springen). Wir bauen das in M1 mit ein: Level setzen, Waffe oder Passiv geben, Evolution erzwingen, Gegner und Bosse spawnen, Zeit vorspulen, unverwundbar.
+- **Ereignisse mit Schieben vermeiden:** Das Wasserball-Ereignis galt als das schlimmste, weil Gegner und Mitspieler einen wegstoßen. Koop-Ereignisse dürfen nicht davon abhängen, dass Mitspieler einen nicht stören.
+
+**Was Spieler an Swarm motiviert hat** (Quelle: Video eines Spielers mit über 20 Stunden Swarm)
+
+- **Langer Meta-Grind ist gewollt:** Nach 20+ Stunden waren noch nicht alle Upgrades maximiert, und genau das hielt ihn am Spiel. Unsere Aufziehkraft (100 Stufen à 3000 Gold) bleibt deshalb.
+- **Ziele pro Figur:** Nach Extreme ging es weiter mit „Hard mit jeder Figur schaffen“. Wir bauen das als Ziele ein: jede Figur einzeln auf Hard und Extreme besiegen, mit Titel und einer Farbvariante als Belohnung.
+- **Schwerer Endboss motiviert:** 10 Niederlagen am Endboss in Folge waren frustrierend, aber kein Grund aufzuhören. Der Endboss darf deutlich schwerer sein als die anderen.
+- **Vielfalt vor Menge:** Riot plante nur 6 Champions und lieferte am Ende 9. Riven kam als letzte dazu und gilt als Favorit, weil sie sich völlig anders spielt. Für uns: lieber 6 sehr unterschiedliche Spielzeuge zum Release als 8 ähnliche.
+- **Endlos-Modus gewünscht:** Spieler fragten Riot nach unendlichen Runden. Kommt als fünfter Herausforderungs-Modus dazu.
+- **Lockeres Koop:** Swarm wurde gelobt, weil Freunde mit unterschiedlichem Geschmack es gemeinsam ohne Druck spielen können. Das bestätigt unseren Koop-Fokus.
+
+**Beobachtungen aus einer Vorschau-Runde zu viert** (Quelle: Preview-Video mit Gruppen-Gameplay)
+
+- **Wellen alle 45 s**, Mini-Bosse stapeln sich, wenn man sie liegen lässt.
+- **Heilstation lädt schneller, je mehr Spieler draufstehen.** Swarm hatte das schon; unsere Spieluhr übernimmt es.
+- **Früh verteilen, spät gruppieren:** Am Anfang lohnt es sich, getrennt EP zu sammeln, später wird man von allen Seiten überrannt und muss zusammenbleiben. Diesen Wechsel wollen wir verstärken: Kombos und Team-Augmente belohnen das Zusammenbleiben vor allem in der zweiten Hälfte.
+- **Türme unterschiedlich:** Yuumi-Quests brauchten das ganze Team am Turm, Bel'Veth-Prüfungen nicht, Miss-Fortune-Türme waren nicht auf der Minimap. Unsere Glitch-Portale: ein Spieler reicht zum Starten, jeder weitere beschleunigt.
+- **Erster Sieg nach 2 Stunden:** Die Gruppe fand das gut, nicht frustrierend. Story-Schwierigkeit darf anfangs fordern.
+
+## Roadmap
+
+Erst das Spielgefühl solo, dann sofort Netzwerk, damit Koop nicht nachträglich angeflanscht wird.
+
+1. **M0 Fundament:** Repo, GDD, Unity-Projekt, Ordnerstruktur, ScriptableObject-Grundtypen
+2. **M1 Solo-Prototyp:** Bewegung, Kamera, 1 Figur (Rivet), 2 Waffen, normale Gegner mit Horde-Simulation, EP, Level-up mit 3 Karten, Graubox-Kinderzimmer, Designer-Cheat-Menü
+3. **M2 Netzwerk-Prototyp:** Lobby-System (erstellen, Code, Liste, Figurenwahl, Bereit), 2–4 Spieler, gemeinsame EP, synchronisierte Horde, Client-Vorhersage für Bewegung, Wiederbeleben und Geist-Modus
+4. **M3 Vertical Slice Kinderzimmer:** 2 Figuren, 8 Waffen mit Evolutionen, 6 Passive, Elites, Mini-Boss, Boss „Wurm.exe“, Spieluhr, erste Kombos, Meta-Upgrades
+5. **M4 Koop-Ausbau:** alle Kombos, Spielkiste, Geschenke, Koop-Waffen, Glitch-Portale, Glitch-Truhen
+6. **M5 Inhalt:** alle 4 Level, mindestens 6 deutlich verschiedene Figuren (Rest als Update), 23 Waffen, Ziele, 3 Schwierigkeiten
+7. **M6 Polish & Release:** eigene Art und Audio, Balancing-Pass, Tester über itch.io, Release auf itch.io
+
+## Offene Fragen
+
+- [ ] Repo Nicksgeschaft/toypocalypse auf GitHub anlegen
+- [ ] Low-Poly-Moodboard und Test-Figur (Rivet) erstellen
+- [ ] Mini-Boss-Zeitpunkte (3:00, 7:00, 11:00) sind geschätzt, das Wiki nennt keine; im Playtest festlegen
+- [ ] Eigene Passiv-, E- und R-Ideen auf das Zahlenbudget der Swarm-Vorbilder abstimmen
+- [ ] Wellen-Kurve und EP-Kurve im Prototyp testen
+- [ ] Musik-Richtung festlegen (später)
+- [ ] Story und Welt: Wem gehört das Kinderzimmer, warum kommen die Glitch-Monster? (später)
+
+## Quellen
+
+- [League of Legends Wiki: Swarm](https://wiki.leagueoflegends.com/en-us/Swarm)
+- [League of Legends Wiki: Swarm/Weapons](https://wiki.leagueoflegends.com/en-us/Swarm/Weapons)
+- [Fandom-Wiki: Swarm](<https://leagueoflegends.fandom.com/wiki/Swarm_(League_of_Legends)>)
+- [Mein-MMO: alle Augments auf Deutsch](https://mein-mmo.de/lol-swarm-alle-augments-auf-deutsch/)
+- [Mobafire: Swarm Guide](https://www.mobafire.com/league-of-legends/news/swarm-guide)
