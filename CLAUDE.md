@@ -41,7 +41,7 @@ Das Projekt wird skalierbar und im AAA-Stil gebaut: Systeme, die auf vollen Umfa
 - Namespace `Toypocalypse.<Modul>`, passend zum Ordner.
 - Keine Allokationen in Hot Paths (Update, Jobs, Snapshot-Code). Pooling für alles, was oft entsteht und verschwindet.
 - Kein `FindObjectOfType`, kein `GameObject.Find`, keine statischen Singletons als Abkürzung. Abhängigkeiten werden übergeben oder über klar benannte Service-Zugänge geholt.
-- Code und alle Spieltexte sind Englisch; das Spiel erscheint nur auf Englisch. Die deutschen Namen im GDD (z. B. „Erbsenpistole“) sind Arbeitstitel. Anzeigenamen stehen in den Daten, nicht im Code.
+- Code und alle Spieltexte sind Englisch; das Spiel erscheint nur auf Englisch. Die deutschen Namen im GDD (z. B. „Erbsenpistole“) sind Arbeitstitel; der englische Name steht im GDD-Abschnitt „Englische Namen“ (z. B. „Pea Shooter“) und gilt für Code, Dateinamen und Daten. Anzeigenamen stehen in den Daten, nicht im Code.
 - Performance und Bandbreite werden gemessen, nicht geschätzt: Frame-Zeit pro Waffe loggbar halten, Partikel-Budget pro Waffe einhalten.
 - Lesbarkeit im Chaos ist eine Systemregel: Mitspieler-Effekte halbtransparent (Standard 40 %), Boss-Warnungen immer über allen Spieler-Effekten.
 

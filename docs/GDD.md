@@ -107,12 +107,12 @@ Gesteuert wird wie in Swarm: Laufen ist die Hauptaufgabe, Waffen feuern von selb
 
 ## Spielfiguren
 
-Acht Spielzeuge; welche davon zum Start spielbar sind, ist noch offen (siehe Offene Fragen). Jedes hat eine Signaturwaffe, eine passive Fähigkeit, Fähigkeit 1 (ab Level 3) und eine Ultimate (ab Level 6), jeweils 1:1 nach seinem Swarm-Vorbild. Dazu kommt ein kleiner **Koop-Zusatz** (Tabelle unter den Stilregeln).
+Acht Spielzeuge. Rivet ist die Startfigur; Bathy und Knuckle sind die ersten beiden Freischaltungen und solo früh erreichbar. Jedes hat eine Signaturwaffe, eine passive Fähigkeit, Fähigkeit 1 (ab Level 3) und eine Ultimate (ab Level 6), jeweils 1:1 nach seinem Swarm-Vorbild. Dazu kommt ein kleiner **Koop-Zusatz** (Tabelle unter den Stilregeln).
 
 | Spielzeug | Vorbild | Leben / Rüstung | Passiv | Signaturwaffe (Stufe 1 → 5) | Evolution (nötiges Passiv) | Fähigkeit 1 (E) | Ultimate (R) | Freischaltung |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Knuckle, Kuschelgorilla | Leona | 1000 / 25 | Champion-Herz: Fläche wächst mit Rüstung (0,03 %), Leben (0,001 %) und Regeneration (0,075 %) | Stoffarm-Hieb: Schlag im Kegel nach vorn (550 Reichweite, 38°), 40 → 180 + 300 % Rüstung, Abklingzeit 2,75 → 1,75 s | Champion-Runde: Reichweite 850, Abklingzeit 1,5 s, 180 + 300 % Rüstung; Treffer sind 7 s „angezählt“, Schaden von Knuckles anderen Waffen oder von Mitspielern löst 300 Bonusschaden aus (Blechhaut) | Deckung: +100 % Rüstung und Schild 25 % Max. Leben für 3 s; Gegner im Radius 300 nehmen dabei 288 (+32/Level) pro s; bei Ende Explosion (Radius 400) 160 (+15/Level), dann 2 s erneut Schild; 17 s | K.-o.-Schlag: Faust schlägt nach 0,6 s im Zielgebiet ein (Radius 500), 180 (+20/Level), 3 s Betäubung, danach 12 s Schadenszone; 80 s | Start |
-| Bathy, Gummi-Oktopus | Seraphine | 1000 / 0 | Echo im Wasser: 25 % Chance, dass Waffen-Geschosse nach 0,25 s wiederholt werden | Blasenwelle: Wellen aus Seifenblasen im Bogen in Zielrichtung (900 Reichweite), jede trifft alle durchquerten Gegner und verlangsamt um 80 % für 4 s; 1 → 5 Wellen, 90 → 170, Abklingzeit 3 → 2 s | Strudel-Echo: 6 Wellen, 190, prallen am Ende zurück zu Bathy und treffen erneut; 2 s (Passiv offen) | Blasenschild: Schild 345 (+5/Level) für Bathy und Verbündete im Radius 800 für 3 s, +100 % Tempo, solange er hält; 16 s | Saugnapf-Sprechstunde: 1,25 s Wirken, Team 3 s unverwundbar, alle Gegner werden 2,5 s festgesaugt, danach Druckwelle 180 (+20/Level), stößt weg; 90 s | Start |
+| Knuckle, Kuschelgorilla | Leona | 1000 / 25 | Champion-Herz: Fläche wächst mit Rüstung (0,03 %), Leben (0,001 %) und Regeneration (0,075 %) | Stoffarm-Hieb: Schlag im Kegel nach vorn (550 Reichweite, 38°), 40 → 180 + 300 % Rüstung, Abklingzeit 2,75 → 1,75 s | Champion-Runde: Reichweite 850, Abklingzeit 1,5 s, 180 + 300 % Rüstung; Treffer sind 7 s „angezählt“, Schaden von Knuckles anderen Waffen oder von Mitspielern löst 300 Bonusschaden aus (Blechhaut) | Deckung: +100 % Rüstung und Schild 25 % Max. Leben für 3 s; Gegner im Radius 300 nehmen dabei 288 (+32/Level) pro s; bei Ende Explosion (Radius 400) 160 (+15/Level), dann 2 s erneut Schild; 17 s | K.-o.-Schlag: Faust schlägt nach 0,6 s im Zielgebiet ein (Radius 500), 180 (+20/Level), 3 s Betäubung, danach 12 s Schadenszone; 80 s | 2. Freischaltung, Bedingung offen |
+| Bathy, Gummi-Oktopus | Seraphine | 1000 / 0 | Echo im Wasser: 25 % Chance, dass Waffen-Geschosse nach 0,25 s wiederholt werden | Blasenwelle: Wellen aus Seifenblasen im Bogen in Zielrichtung (900 Reichweite), jede trifft alle durchquerten Gegner und verlangsamt um 80 % für 4 s; 1 → 5 Wellen, 90 → 170, Abklingzeit 3 → 2 s | Strudel-Echo: 6 Wellen, 190, prallen am Ende zurück zu Bathy und treffen erneut; 2 s (Passiv offen) | Blasenschild: Schild 345 (+5/Level) für Bathy und Verbündete im Radius 800 für 3 s, +100 % Tempo, solange er hält; 16 s | Saugnapf-Sprechstunde: 1,25 s Wirken, Team 3 s unverwundbar, alle Gegner werden 2,5 s festgesaugt, danach Druckwelle 180 (+20/Level), stößt weg; 90 s | 1. Freischaltung, Bedingung offen |
 | Rivet, Aufzieh-Kaninchen | Jinx | 1000 / 0 | Voll aufgezogen: nach 70 Kills oder 1 Elite 8 s lang +150 Abklingtempo und +2,5 % Tempo je bisheriger Auslösung, klingt ab | Nagelsalve: Salven elektrischer Nägel in Zielrichtung (1500 Reichweite), jede trifft den ersten Gegner; 3 → 7 Salven à 20, Abklingzeit 2,5 s | Nagel-Dauerfeuer: 7 Salven, Abklingzeit 1,25 s, Nägel durchschlagen (8 + 40 % Schaden an weiteren Zielen) (Batterie) | Ohren-Raketen: 9 Raketen im 90°-Kegel, fliegen in zufällige Richtungen, explodieren im Radius 300 für 49 (+6/Level); 8 s | Mega-Nagel: ein Riesen-Nagel, explodiert am ersten Gegner (Radius 600), 450 (+50/Level), +0–200 % nach fehlendem Leben des Ziels; 50 s | Start |
 | Clatterjaw, Nachzieh-Krokodil | Riven | 1000 / 20 | Holzpanzer: +0–15 % Schaden je nach Entfernung; Schild aus 25 % des verursachten Schadens, zerfällt in 1 s | Anlauf-Biss: lädt 8 pro 25 gelaufene Einheiten (max. 100), dauerhaft +5 → 25 % Tempo; bei 100 Ladung Sprint (+75 %) und Biss im Radius 650, 65 → 245, jeder 2. Biss schleudert 0,55 s hoch | Volldampf-Biss: zweiter Aufprall nach 0,4 s, je 290, +25 % Tempo (Passiv offen) | Rammsprung: Dash 250, Aufprall Radius 250, 135 (+15/Level), 2 s Betäubung; 8 s | Entgleist: 15 s +100 % Tempo, verstärkter Biss, Rammsprung sofort bereit; jeder Dash schickt eine Holzsplitter-Welle rundum, 90 (+10/Level); 100 s | 500 Gegner mit Nahkampfwaffen besiegen |
 | Jack Zero, Schachtelteufel | Illaoi | 1500 / 15 | Überraschung für alle: Verbündete in der Nähe jeder Box bekommen +10 Leben/s pro Box | Kisten-Schlag: Schlag auf den Boden (Radius 300), 125 → 275; dort springt eine Box mit Feder auf, die 8 → 10 s lebt und alle 3 s zum nächsten Gegner schlägt (800 × 300), 70 → 120; Abklingzeit 5 → 4 s | Riesen-Überraschung: Boxen leben 12 s, Krit-Chance = Chance auf Riesen-Box mit doppeltem Schaden; 4 s (Passiv offen) | Federhieb: Feder schlägt in einer Linie (825 × 210), 100 (+5/Level), 1,5 s hochgeschleudert, am Ende neue Box; 2 Ladungen, je 12 s | Kiste auf!: Sprung mit Schockwelle (Radius 500), 490 (+10/Level), 8 s +150 Abklingtempo, 6 Boxen rundum; 90 s | Level 2 auf Story beenden |
@@ -594,10 +594,198 @@ Erst das Spielgefühl solo, dann sofort Netzwerk, damit Koop nicht nachträglich
 6. **M5 Inhalt:** alle 4 Level, mindestens 6 deutlich verschiedene Figuren (Rest als Update), 23 Waffen, Ziele, 3 Schwierigkeiten
 7. **M6 Polish & Release:** eigene Art und Audio, Balancing-Pass, Tester über itch.io, Release auf itch.io
 
+## Englische Namen
+
+Das Spiel erscheint nur auf Englisch. Die Tabellen ordnen jedem deutschen Arbeitstitel den englischen Namen zu, der in Spiel, Code und Daten gilt. Die Namen sind Vorschläge, bis sie freigegeben sind. Kein Name stammt aus League of Legends oder Swarm.
+
+**Figuren und Fähigkeiten**
+
+| Figur | Spielzeug | Passiv | Signaturwaffe | Evolution | Fähigkeit 1 (E) | Ultimate (R) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rivet | Wind-up Rabbit | Voll aufgezogen → Fully Wound | Nagelsalve → Nail Volley | Nagel-Dauerfeuer → Rapid Nailer | Ohren-Raketen → Ear Rockets | Mega-Nagel → Mega Nail |
+| Bathy | Rubber Octopus | Echo im Wasser → Water Echo | Blasenwelle → Bubble Wave | Strudel-Echo → Whirlpool Echo | Blasenschild → Bubble Shield | Saugnapf-Sprechstunde → Suction Checkup |
+| Knuckle | Plush Gorilla | Champion-Herz → Champion's Heart | Stoffarm-Hieb → Plush Haymaker | Champion-Runde → Title Bout | Deckung → Guard Up | K.-o.-Schlag → Knockout Punch |
+| Clatterjaw | Pull-along Crocodile | Holzpanzer → Wooden Hide | Anlauf-Biss → Running Bite | Volldampf-Biss → Full Steam Bite | Rammsprung → Ram Leap | Entgleist → Derailed |
+| Jack Zero | Jack-in-the-Box | Überraschung für alle → Surprise for All | Kisten-Schlag → Box Slam | Riesen-Überraschung → Giant Surprise | Federhieb → Spring Strike | Kiste auf! → Pop Goes the Box! |
+| Crash | Stunt Dummy | Crashtest → Crash Test | Rollschuh-Kick → Roller Kick | Totalschaden → Total Wreck | Stuntrausch → Stunt Frenzy; Jubelschrei → Victory Whoop | Kanonenstart → Cannon Launch |
+| Maribel | Marionette Ballerina | Fadenpuppen → Thread Puppets | Nadelflug → Needle Flight | Nähkorb → Sewing Basket | Pirouette → Pirouette | Puppenbühne → Puppet Stage |
+| Gale | Kite Dragon | Im Wind → In the Wind | Windböe → Gust | Sturmfront → Storm Front | Sturzflug → Nosedive | Windwand → Squall Line |
+
+Gales Windwand heißt bewusst nicht „Wind Wall“, weil die Fähigkeit des Vorbilds in League so heißt. Figuren-eigene Begriffe: angezählt → On the Ropes (Knuckle), vernäht → Stitched (Maribel), Schwung → Momentum (Gale), Box → Box (Jack Zero).
+
+**Waffen und Evolutionen**
+
+| Waffe | Englisch | Evolution | Englisch |
+| --- | --- | --- | --- |
+| Erbsenpistole | Pea Shooter | Erbsen-MG | Pea Gatling |
+| Konfetti-Kanone | Confetti Cannon | Konfetti-Wirbel | Confetti Twister |
+| Windrädchen | Pinwheel | Sturmwindrad | Storm Pinwheel |
+| Wasserpistole | Water Pistol | Feuerwehrschlauch | Fire Hose |
+| Wunderkerzen | Sparklers | Feuerwerk | Fireworks |
+| Taschenlampe | Flashlight | Flutlicht | Floodlight |
+| Knete-Minen | Putty Mines | Knallknete | Popping Putty |
+| Flummi | Bouncy Ball | Endlos-Flummi | Endless Bouncer |
+| Dartpistole | Dart Blaster | Dart-Dauerfeuer | Dart Barrage |
+| Bumerang | Boomerang | Bumerang-Fächer | Boomerang Fan |
+| Bauklotz-Regen | Block Rain | Turmeinsturz | Toppling Tower |
+| Murmelschleuder | Marble Slingshot | Murmellawine | Marble Avalanche |
+| Spielzeugeisenbahn | Toy Train | Express | Express Train |
+| Kühlakku | Ice Pack | Tiefkühlfach | Deep Freeze |
+| Glitzerspur | Glitter Trail | Glitzerbombe | Glitter Bomb |
+| Nachtlicht | Night Light | Kuschelglut | Cozy Glow |
+| Batterie-Blitz | Battery Zap | Kurzschluss-Gewitter | Short-Circuit Storm |
+| Aufzieh-Gorilla | Wind-up Gorilla | King-Size-Gorilla | King-Size Gorilla |
+| Stecker ziehen | Pull the Plug | Stromausfall | Blackout |
+| Aufzieh-Maus | Wind-up Mouse | Mäusefamilie | Mouse Family |
+| Dosentelefon | Tin Can Phone | Konferenzschaltung | Conference Call |
+| Staffelstab | Relay Baton | Staffellauf | Relay Race |
+| Picknickdecke | Picnic Blanket | Familienpicknick | Family Picnic |
+
+Markennamen sind vermieden: Knete heißt „Putty“, die Dartpistole „Dart Blaster“, der Flummi „Bouncy Ball“.
+
+**Passive**
+
+| Passiv | Englisch |
+| --- | --- |
+| Füllwatte | Stuffing |
+| Blechhaut | Tin Skin |
+| Schärfer | Sharpener |
+| Pflaster | Bandage |
+| Batterie | Battery |
+| Lupe | Magnifying Glass |
+| Sanduhr | Hourglass |
+| Sternsticker | Star Sticker |
+| Aufziehschlüssel | Wind-up Key |
+| Magnet | Magnet |
+| Glückswürfel | Lucky Dice |
+| Ersatzteile | Spare Parts |
+
+**Augmente**
+
+| Augment | Englisch |
+| --- | --- |
+| Glaskanone | Handle with Care |
+| Schwergewicht | Heavyweight |
+| Riesenspielzeug | Giant Toy |
+| Taschenformat | Pocket-Sized |
+| Dauerfeuer | Full Auto |
+| Munitionswahn | Ammo Frenzy |
+| Sparschwein | Piggy Bank |
+| Hamsterer | Pack Rat |
+| Pausenbrot | Lunchbox |
+| Staubsauger | Spring Cleaning |
+| Nahkampfprofi | Up Close |
+| Scharfschütze | Sharpshooter |
+| Panzerplatte | Armor Plate |
+| Kettenreaktion | Chain Reaction |
+| Haustierliebe | Pet Lover |
+| Geburtstagsparty | Birthday Party |
+| Spinnrad | Prize Wheel |
+| Ebbe und Flut | Seesaw |
+| Anlauf | Running Start |
+| Überstunden | Overtime |
+| Bande | Playgroup |
+| Erste Hilfe | First Aid |
+
+Drei Augmente sind nicht wörtlich übersetzt, weil die wörtliche Übersetzung dem Swarm-Namen entspräche: Glaskanone, Hamsterer, Ebbe und Flut. Das Augment Staubsauger heißt „Spring Cleaning“, damit es sich vom gleichnamigen Kisten-Drop unterscheidet.
+
+**Gegner**
+
+| Level | Gegner | Englisch |
+| --- | --- | --- |
+| 1 | Pixel-Schleim | Pixel Slime |
+| 1 | Bug-Käfer | Bug Beetle |
+| 1 | 8-Bit-Geist | 8-Bit Ghost |
+| 1 | Ladekringel | Loading Spinner |
+| 1 | Pop-up-Fenster | Pop-up Window |
+| 1 | Energie-Timer-Golem (Mini-Boss) | Energy Timer Golem |
+| 1 | Lootbox-Mimic (Mini-Boss) | Loot Box Mimic |
+| 2 | Glitch-Ameisen | Glitch Ants |
+| 2 | Pixel-Wespe | Pixel Wasp |
+| 2 | Spam-Mail | Spam Mail |
+| 2 | Lag-Schnecke | Lag Snail |
+| 2 | Werbebanner | Ad Banner |
+| 2 | Daily-Login-Drache (Mini-Boss) | Daily Login Dragon |
+| 2 | Akku-Leech (Mini-Boss) | Battery Leech |
+| 3 | Staub-Polygon | Dust Polygon |
+| 3 | Bluescreen-Fledermaus | Blue Screen Bat |
+| 3 | Kabelschlange | Cable Snake |
+| 3 | Patch-Notiz | Patch Note |
+| 3 | Cheat-Code-Kobold | Cheat Code Goblin |
+| 3 | Mikrotransaktions-König (Mini-Boss) | Microtransaction King |
+| 3 | Server-Spinne (Mini-Boss) | Server Spider |
+| 4 | Fernbedienungs-Drohne | Remote Control Drone |
+
+Weitere Beispiele aus der Stufen-Tabelle: Lag-Phantom → Lag Phantom, Werbebanner-Wand → Ad Banner Wall, Mikrotransaktions-Kobold → Microtransaction Goblin.
+
+**Bosse, Level und Megastrukturen**
+
+| Level | Englisch | Boss | Englisch | Megastruktur | Englisch |
+| --- | --- | --- | --- | --- | --- |
+| Kinderzimmer | Kid's Room | Der Wurm.exe | Worm.exe | Spieluhr | Music Box |
+| Garten | Backyard | Die Akku-Bestie | The Battery Beast | Murmelbahn-Kanone | Marble Run Cannon |
+| Dachboden | Attic | Die Lootbox-Königin | The Loot Box Queen | Gefriertruhe | Chest Freezer |
+| Wohnzimmer | Living Room | Der Endboss (Konsole) | The Console | Spielzeugsoldaten-Kolonne; Wasserpistolen-Turm | Toy Soldier Column; Water Pistol Turret |
+
+Boss-Phasen: „Akku leer“ → Low Battery, Bluescreen → Blue Screen, Pixelflut → Pixel Flood.
+
+**Zustände und Reaktionen**
+
+| Zustand | Englisch | Reaktion | Englisch |
+| --- | --- | --- | --- |
+| Nass + Geladen | Wet + Charged | Kurzschluss | Short Circuit |
+| Klebrig + Gewirbelt | Sticky + Swept Up | Knäuel | Tangle |
+| Brennend + Nass | Burning + Wet | Dampf | Steam |
+| Gefroren + Wucht | Frozen + Impact | Zersplittern | Shatter |
+
+**Werte**
+
+| Wert | Englisch |
+| --- | --- |
+| Bewegungstempo | Move Speed |
+| Aufsammelradius | Pickup Radius |
+| Krit-Chance | Crit Chance |
+| Krit-Schaden | Crit Damage |
+| Max. Leben | Max Health |
+| Rüstung | Armor |
+| Regeneration | Health Regen |
+| Schaden | Damage |
+| Abklingtempo | Haste |
+| Projektilanzahl | Projectile Count |
+| Fläche | Area Size |
+| Dauer | Duration |
+| EP-Gewinn | XP Gain |
+| Gold-Gewinn | Gold Gain |
+
+**Spielbegriffe**
+
+| Begriff | Englisch |
+| --- | --- |
+| Glitch | Glitch |
+| EP, EP-Kugel | XP, XP Orb |
+| Bonus-Karte | Bonus Card |
+| Glitch-Truhe | Glitch Chest |
+| Glitch-Portal | Glitch Portal |
+| Portal-Ereignisse: Lag, Server voll, Bossrush | Lag, Server Full, Boss Rush |
+| Megastruktur | Megastructure |
+| Kiste | Crate |
+| Heilpaket | Health Pack |
+| Staubsauger (Kisten-Drop) | Vacuum |
+| Knallerbse | Bang Snap |
+| Aufziehschlüssel-Geist | Wind-up Ghost |
+| Geschenk | Gift |
+| Ping-Rad: Hierher, Gefahr, Brauche Hilfe, Kombo hier, Megastruktur | Ping Wheel: Over Here, Danger, Need Help, Combo Here, Megastructure |
+| Aufziehkraft | Wind-up Power |
+| Ziele | Objectives |
+| Herausforderungs-Modi: Spielzeug-Reset, Dauerlauf, Hardcore, Ohne Treffer, Endlos | Challenge Modes: Toy Reset, Marathon, Hardcore, No-Hit, Endless |
+| Spielkiste (nach Version 1) | Toy Box |
+
+Die Schwierigkeiten heißen schon englisch: Story, Hard, Extreme.
+
 ## Offene Fragen
 
-- [ ] Startfiguren: Im Chat wurden Knuckle und Bathy festgelegt, die Tabelle führt aktuell Knuckle, Bathy und Rivet als Start. Welche zwei sind es, und welche Figur bekommt M1?
-- [ ] Englische Namen für Figuren-Fähigkeiten, Waffen, Passive, Augmente, Gegner und Level festlegen
+- [ ] Freischalt-Bedingungen für Bathy (erste Freischaltung) und Knuckle (zweite) festlegen; beide sollen solo früh erreichbar sein
+- [ ] Englische Namen prüfen und freigeben (Vorschläge im Abschnitt „Englische Namen“)
 - [ ] Low-Poly-Moodboard und eine Test-Figur erstellen
 - [ ] Mini-Boss-Zeitpunkte (3:00, 7:00, 11:00), Wellen-Kurve, EP-Kurve und Gegnerwerte im Prototyp testen
 - [ ] Evolutions-Passiv für Bathy, Clatterjaw und Jack Zero klären (Wiki zeigt nur ein Symbol)
