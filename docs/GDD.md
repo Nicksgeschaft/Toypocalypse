@@ -98,16 +98,16 @@ Regel wie im Original: Boni aus derselben Quellenart stapeln multiplikativ, flac
 
 Acht Spielzeuge, zwei davon von Anfang an spielbar; jedes hat eine Signaturwaffe, eine passive Fähigkeit, Fähigkeit 1 (ab Level 3) und eine Ultimate (ab Level 6). Anders als in Swarm hat jede Figur zusätzlich eine **Koop-Rolle** und einen **Team-Effekt**, der Mitspielern in der Nähe hilft.
 
-| Spielzeug | Rolle | Grundidee | Signaturwaffe | Passiv | Fähigkeit 1 (E) | Ultimate (R) | Team-Effekt | Freischaltung |
+| Spielzeug | Vorbild | Leben / Rüstung | Passiv | Signaturwaffe (Stufe 1 → 5) | Evolution (nötiges Passiv) | Fähigkeit 1 (E) | Ultimate (R) | Freischaltung |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Rivet | Fernkampf | Aufzieh-Kaninchen aus zerkratztem Blech | Nagelpistole: elektrische Nägel aufs nächste Ziel, setzen „Geladen“ | Aufziehschlüssel: solange aufgezogen +30 % Tempo und Feuerrate, läuft in 20 s ab, Nachladen per Taste | Ohren-Peilung: Ohren markieren die 5 stärksten Gegner, Nägel suchen sie | Überdreht: Schlüssel auf Maximum, 8 s doppelte Feuerrate, Nägel springen über | Mitspieler können seinen Schlüssel im Vorbeilaufen aufziehen (1 s daneben stehen) | Level 1 auf Story beenden |
-| Knuckle | Tank | Kuschelgorilla, ehemaliger Spielzimmer-Boxchampion | Stoffarm-Schwinger: überlange Arme schlagen im weiten Halbkreis | Champion-Herz: +1 % Max. Leben pro Level, Treffer auf ihn stoßen Gegner zurück | Greifhaken: Arm zieht eine Gegnergruppe heran und verspottet sie | K.-o.-Runde: 6 s Schlagserie, kann nicht weggestoßen werden | Huckepack: trägt gefallene Verbündete auf dem Rücken, die Wiederbelebung läuft dabei weiter | Start |
-| Bathy | Unterstützer | Gummi-Oktopus aus der Badewanne, hält sich für einen Tiefseearzt | Seifenblasen: heilen Verbündete, platzen an Gegnern und machen sie „Nass“ | Dr. Tiefsee: jede Heilung gibt dem Ziel kurz +10 % Rüstung | Saugnapf-Griff: hält bis zu 8 Gegner 2 s fest („Klebrig“) | Sprechstunde: Tintenzone heilt das Team 5 % Leben/s, Gegner darin werden nass | Heilung, „Nass“ und „Klebrig“ für Kombos | Start |
-| Clatterjaw | Nahkampf | hölzernes Nachzieh-Krokodil mit klappernden Rädern | Klapperbiss: Biss nach vorn, durchschlägt eine Gegnerreihe | Volldampf: wird beim Geradeauslaufen bis +40 % schneller, Biss-Schaden steigt mit | Wagenkette: schleudert den gegliederten Körper im Kreis („Wucht“) | Entgleist: rast 6 s wie ein Zug durch die Horde | Mitspieler können bei der Ultimate als Waggons aufspringen und mitfahren | 500 Gegner mit Nahkampfwaffen besiegen |
-| Jack Zero | Flächenschaden | kaputter Schachtelteufel, der nicht mehr in seine Box passt | Überraschungsbox: Box explodiert nach kurzer Verzögerung | Lockere Feder: jeder 5. Angriff ist eine zufällige Überraschung (doppelte Explosion, Konfettiregen, Mini-Boxen) | Federsprung: springt zu einem Zielpunkt, Aufprallschaden, lässt eine Sprungfeder liegen | Kiste auf!: riesige Box, aus der 3 s lang Konfettibomben regnen | Mitspieler, die auf seine Sprungfeder treten, werden aus der Horde katapultiert | Level 2 auf Story beenden |
-| Crash | Beweglich | bemalter Stunt-Dummy auf einem einzelnen Rollschuh | Rammschuh: jeder Zusammenstoß mit Gegnern macht Schaden | Crashtest: jede Kollision +1 % Schaden (bis 50 Stapel, verfallen nach 4 s ohne Kollision) | Stunt-Dash: schneller Dash, prallt an Gegnern und Wänden ab | Vollcrash: 5 s unverwundbar, jede Kollision explodiert | prallt er an einem Mitspieler ab, bekommen beide 3 s +30 % Tempo | 3 Waffen auf Stufe 5 in einem Run |
-| Maribel | Kontrolle | alte Marionetten-Ballerina mit abgeschnittenen Fäden | Nadeldegen: schnelle Stiche, ziehen Fäden durch Gegner | Pirouette: nach jedem 10. Treffer eine Drehung mit Flächenschaden | Fadenspiel: näht bis zu 6 Gegner zusammen, Schaden an einem trifft alle | Puppenspielerin: übernimmt 8 s eine Elite, die für das Team kämpft | Faden verbindet zwei Teammitglieder, Gegner auf der Linie nehmen Schaden | 10 Mitspieler wiederbeleben |
-| Gale | Fernkampf, Glaskanone | Drachenflieger in Gestalt eines Stoffdrachen | Drachenschnur: Schnur schneidet im Bogen durch Horden | Im Wind: fliegt über Gelände, weicht 10 % der Treffer aus | Aufwind: hebt ab, 1,5 s unangreifbar | Sturmfront: Windstöße schieben die Horde weg und wirbeln sie auf („Gewirbelt“) | Rückenwind: Mitspieler hinter ihm bekommen +15 % Tempo | Level 3 auf Hard beenden |
+| Knuckle, Kuschelgorilla | Leona | 1000 / 25 | Champion-Herz: Fläche wächst mit Rüstung (0,03 %), Leben (0,001 %) und Regeneration (0,075 %) | Stoffarm-Hieb: Schlag im Kegel nach vorn (550 Reichweite, 38°), 40 → 180 + 300 % Rüstung, Abklingzeit 2,75 → 1,75 s | Champion-Runde: Reichweite 850, Abklingzeit 1,5 s, 180 + 300 % Rüstung; Treffer sind 7 s „angezählt“, Schaden von Knuckles anderen Waffen oder von Mitspielern löst 300 Bonusschaden aus (Blechhaut) | Deckung: +100 % Rüstung und Schild 25 % Max. Leben für 3 s; Gegner im Radius 300 nehmen dabei 288 (+32/Level) pro s; bei Ende Explosion (Radius 400) 160 (+15/Level), dann 2 s erneut Schild; 17 s | K.-o.-Schlag: Faust schlägt nach 0,6 s im Zielgebiet ein (Radius 500), 180 (+20/Level), 3 s Betäubung, danach 12 s Schadenszone; 80 s | Start |
+| Bathy, Gummi-Oktopus | Seraphine | 1000 / 0 | Echo im Wasser: 25 % Chance, dass Waffen-Geschosse nach 0,25 s wiederholt werden | Blasenwelle: Wellen aus Seifenblasen im Bogen in Zielrichtung (900 Reichweite), jede trifft alle durchquerten Gegner und verlangsamt um 80 % für 4 s; 1 → 5 Wellen, 90 → 170, Abklingzeit 3 → 2 s | Strudel-Echo: 6 Wellen, 190, prallen am Ende zurück zu Bathy und treffen erneut; 2 s (Passiv offen) | Blasenschild: Schild 345 (+5/Level) für Bathy und Verbündete im Radius 800 für 3 s, +100 % Tempo, solange er hält; 16 s | Saugnapf-Sprechstunde: 1,25 s Wirken, Team 3 s unverwundbar, alle Gegner werden 2,5 s festgesaugt, danach Druckwelle 180 (+20/Level), stößt weg; 90 s | Start |
+| Rivet, Aufzieh-Kaninchen | Jinx | 1000 / 0 | Voll aufgezogen: nach 70 Kills oder 1 Elite 8 s lang +150 Abklingtempo und +2,5 % Tempo je bisheriger Auslösung, klingt ab | Nagelsalve: Salven elektrischer Nägel in Zielrichtung (1500 Reichweite), jede trifft den ersten Gegner; 3 → 7 Salven à 20, Abklingzeit 2,5 s | Nagel-Dauerfeuer: 7 Salven, Abklingzeit 1,25 s, Nägel durchschlagen (8 + 40 % Schaden an weiteren Zielen) (Batterie) | Ohren-Raketen: 9 Raketen im 90°-Kegel, fliegen in zufällige Richtungen, explodieren im Radius 300 für 49 (+6/Level); 8 s | Mega-Nagel: ein Riesen-Nagel, explodiert am ersten Gegner (Radius 600), 450 (+50/Level), +0–200 % nach fehlendem Leben des Ziels; 50 s | Level 1 auf Story beenden |
+| Clatterjaw, Nachzieh-Krokodil | Riven | 1000 / 20 | Holzpanzer: +0–15 % Schaden je nach Entfernung; Schild aus 25 % des verursachten Schadens, zerfällt in 1 s | Anlauf-Biss: lädt 8 pro 25 gelaufene Einheiten (max. 100), dauerhaft +5 → 25 % Tempo; bei 100 Ladung Sprint (+75 %) und Biss im Radius 650, 65 → 245, jeder 2. Biss schleudert 0,55 s hoch | Volldampf-Biss: zweiter Aufprall nach 0,4 s, je 290, +25 % Tempo (Passiv offen) | Rammsprung: Dash 250, Aufprall Radius 250, 135 (+15/Level), 2 s Betäubung; 8 s | Entgleist: 15 s +100 % Tempo, verstärkter Biss, Rammsprung sofort bereit; jeder Dash schickt eine Holzsplitter-Welle rundum, 90 (+10/Level); 100 s | 500 Gegner mit Nahkampfwaffen besiegen |
+| Jack Zero, Schachtelteufel | Illaoi | 1500 / 15 | Überraschung für alle: Verbündete in der Nähe jeder Box bekommen +10 Leben/s pro Box | Kisten-Schlag: Schlag auf den Boden (Radius 300), 125 → 275; dort springt eine Box mit Feder auf, die 8 → 10 s lebt und alle 3 s zum nächsten Gegner schlägt (800 × 300), 70 → 120; Abklingzeit 5 → 4 s | Riesen-Überraschung: Boxen leben 12 s, Krit-Chance = Chance auf Riesen-Box mit doppeltem Schaden; 4 s (Passiv offen) | Federhieb: Feder schlägt in einer Linie (825 × 210), 100 (+5/Level), 1,5 s hochgeschleudert, am Ende neue Box; 2 Ladungen, je 12 s | Kiste auf!: Sprung mit Schockwelle (Radius 500), 490 (+10/Level), 8 s +150 Abklingtempo, 6 Boxen rundum; 90 s | Level 2 auf Story beenden |
+| Crash, Stunt-Dummy | Briar | 1200 / 15 | Crashtest: bis +60 % Schaden und +100 % Tempo je nach fehlendem Leben | Rollschuh-Kick: zwei 200°-Bögen (Radius 300, +10 → 50 %), 25 → 145 + 5 % Max. Leben, Abklingzeit 2 → 1,6 s | Totalschaden: Radius 400, 145 + 5 % Max. Leben, Kratzer-Blutung 8 s, 40 pro Stapel/s (Füllwatte) | Stuntrausch: Dash, 6 s Rausch mit 25 % weniger Schaden (50 % unter halbem Leben), greift automatisch an, jeder Treffer heilt 10 (+5 % fehlendes Leben), Signatur +250 Abklingtempo; erneut drücken: Jubelschrei 95 (+5/Level), heilt 40 % Max. Leben; 17 s | Kanonenstart: schießt sich zu einem beliebigen Punkt der Karte, unverwundbar im Flug, Explosion (Radius 575) 140 (+10/Level), danach verstärkter Rausch; 120 s | 3 Waffen auf Stufe 5 in einem Run |
+| Maribel, Marionetten-Ballerina | Aurora | 1000 / 0 | Fadenpuppen: alle 7 Level folgt eine kleine Puppe ihrem Weg, 18 (+2/Level) Schaden, verlangsamt und vernäht 4 s | Nadelflug: Nadeln fliegen rundum, lassen sich zum Cursor lenken, jeder Durchgang trifft und vernäht 10 s; jeder 3. Einsatz zieht die Fäden fest für Bonusschaden; 1/2/2/3/3 Nadeln, 20 → 60, Festziehen 110 → 210, Abklingzeit 3 s | Nähkorb: 6 Nadeln, 60, Festziehen 235 + Explosion 150 (vermutlich Sternsticker) | Pirouette: Dash, 2,5 s unverwundbar und +25 % Tempo, Durchgangsschaden 70 (+10/Level), keine Signatur währenddessen; 15 s | Puppenbühne: Sprung, Puls 135 (+15/Level), Bühne 8 s mit +200 Tempo; am Rand springt sie zur Gegenseite, Rand 90 (+10/Level) und 1,5 s Betäubung; 90 s | 10 Mitspieler wiederbeleben |
+| Gale, Stoffdrache | Yasuo | 1000 / 10 | Im Wind: +15 % Krit-Chance | Windböe: Schwung 25/s, 100 pro Dash, 3 pro Krit; bei 100 Wirbelwinde rundum, 1/3/3/5/5 à 120/120/150/150/180 | Sturmfront: 5 Wirbel à 180, verweilen und hinterlassen Sturmfelder mit 250/s (Glückswürfel) | Sturzflug: Dash, Schild 150 (+10 % Max. Leben) für 1,75 s, Durchgang 45 (+5/Level), Endschlag 95 (+5/Level); 3 Ladungen, je 10 s | Windwand: Wand fliegt 5 s nach vorn, für Gegner unpassierbar, schleudert hoch, zerstört Geschosse; 25 s | Level 3 auf Hard beenden |
 
 Die acht Figuren sind Entwürfe, nicht festgelegt. Sie zeigen den Stil, in dem alle Spielzeuge gebaut werden.
 
@@ -122,31 +122,22 @@ Die acht Figuren sind Entwürfe, nicht festgelegt. Sie zeigen den Stil, in dem a
 
 **Balancing-Vorbild aus Swarm**
 
-Jedes Spielzeug übernimmt Grundwerte und Zahlen eines Swarm-Champions mit ähnlicher Rolle. Swarm-Figuren haben keine Grund-Regeneration, also starten alle Spielzeuge mit 0 Leben/s. Werte in Swarm-Einheiten, „→“ = Stufe 1 bis 5, „Level“ = Spielerlevel im Run.
+Jedes Spielzeug ist ein Swarm-Champion in neuer Verpackung: Mechanik und Zahlen von Signaturwaffe, Evolution, Passiv, E und R sind 1:1 übernommen, nur Optik, Namen und Thema sind neu. Swarm-Figuren haben keine Grund-Regeneration. Werte in Swarm-Einheiten, „Level“ = Spielerlevel im Run. Das Wiki ordnet die Fähigkeiten keinen Tasten zu; E ist jeweils die mit kurzer, R die mit langer Abklingzeit. Das nötige Passiv für die Evolution nennt das Wiki nur als Symbol; wo es unklar ist, steht „offen“.
 
-| Figur | Vorbild | Max. Leben | Rüstung | Signaturwaffe (Vorbild-Werte) |
-| --- | --- | --- | --- | --- |
-| Rivet | Jinx | 1000 | 0 | Abklingzeit 2,5 s, 3 → 7 Salven à 20 Schaden; Evolution: 1,25 s, Salven durchschlagen |
-| Knuckle | Leona | 1000 | 25 | Kegel 550, Abklingzeit 2,75 → 1,75 s, 40 → 180 Schaden |
-| Bathy | Seraphine | 1000 | 0 | Abklingzeit 3 → 2 s, 90 → 170 Schaden, 1 → 5 Wellen, 80 % Verlangsamung für 4 s |
-| Clatterjaw | Riven | 1000 | 20 | lädt durch Laufen (8 pro 25 Einheiten bis 100), +5 → 25 % Tempo, 65 → 245 Schaden, jeder 2. Einsatz schleudert hoch |
-| Jack Zero | Illaoi | 1500 | 15 | Abklingzeit 5 → 4 s, Aufprall 125 → 275, Objekt lebt 8 → 10 s und schlägt für 70 → 120 |
-| Crash | Briar | 1200 | 15 | Abklingzeit 2 → 1,6 s, 25 → 145 Schaden, Radius 300 (+10 → 50 %), 200° Winkel |
-| Maribel | Aurora | 1000 | 0 | Abklingzeit 3 s, 1 → 3 Geschosse, 20 → 60 pro Durchgang, jeder 3. Einsatz 110 → 210 |
-| Gale | Yasuo | 1000 | 10 | lädt 25/s und 100 pro Dash; bei 100 Ladung 1/3/3/5/5 Wirbelwinde à 120/120/150/150/180 |
+Zusätzlich zum Swarm-Kit testen wir kleine Koop-Zusätze, getrennt vom Kit, damit das Balancing des Vorbilds erhalten bleibt:
 
-| Figur | Passiv (Vorbild-Zahlen) | Fähigkeit 1 (E) | Ultimate (R) |
-| --- | --- | --- | --- |
-| Rivet | 70 Kills oder 1 Elite: 8 s +150 Abklingtempo und Tempo-Schub | 8 s Abklingzeit, 9 Geschosse à 49 (+6/Level) | 50 s, 450 (+50/Level), bis +200 % gegen angeschlagene Gegner |
-| Knuckle | Fläche wächst mit Rüstung und Leben | 17 s, +100 % Rüstung, Schild 25 % Max. Leben für 3 s, Explosion 160 (+15/Level) | 80 s, 180 (+20/Level), 3 s Betäubung |
-| Bathy | 25 % Chance, Projektile zu wiederholen | 16 s, Team-Schild 345 (+5/Level) für 3 s, Radius 800, +100 % Tempo | 90 s, Verbündete 3 s unverwundbar, Gegner 2,5 s festgehalten, 180 (+20/Level) |
-| Clatterjaw | Schild aus 25 % des verursachten Schadens | 8 s, Dash, 135 (+15/Level), 2 s Betäubung | 100 s, 15 s lang +100 % Tempo und stärkere Signaturwaffe, 90 (+10/Level) pro Welle |
-| Jack Zero | Team-Regeneration +10 Leben/s pro eigenem Objekt in der Nähe | 2 Ladungen, je 12 s, 100 (+5/Level), 1,5 s hochgeschleudert | 90 s, 490 (+10/Level), 8 s +150 Abklingtempo, 6 Objekte |
-| Crash | bis +60 % Schaden und +100 % Tempo je nach fehlendem Leben | 17 s, 6 s lang 25 % weniger Schaden (50 % unter halbem Leben), Heilung 40 % Max. Leben | 120 s, Sturz über die ganze Karte, 140 (+10/Level) |
-| Maribel | alle 7 Level ein Begleiter, 18 (+2/Level) Schaden, 4 s Verlangsamung | 15 s, Dash, 2,5 s unverwundbar, 70 (+10/Level) | 90 s, Zone 8 s, 135 (+15/Level), Rand betäubt 1,5 s |
-| Gale | +15 % Krit-Chance | 3 Ladungen, je 10 s, Schild 150 (+10 % Max. Leben), 45 / 95 (+5/Level) | 25 s, Windwand 5 s, schleudert Gegner hoch, zerstört Geschosse |
+| Spielzeug | Koop-Zusatz (neu, zum Testen) |
+| --- | --- |
+| Knuckle | trägt gefallene Verbündete huckepack, die Wiederbelebung läuft dabei weiter |
+| Bathy | Blasenwelle macht Gegner „nass“ für Kombos |
+| Rivet | Nagelsalve macht Gegner „geladen“; Mitspieler können ihn im Vorbeilaufen aufziehen (löst „Voll aufgezogen“ aus) |
+| Clatterjaw | Mitspieler springen bei „Entgleist“ als Waggons auf |
+| Jack Zero | Boxen heilen das ganze Team (schon im Kit) |
+| Crash | prallt er an einem Mitspieler ab, bekommen beide 3 s +30 % Tempo |
+| Maribel | „vernäht“ zählt als „klebrig“ für Kombos |
+| Gale | Windböe macht Gegner „gewirbelt“ für Kombos |
 
-Die eigenen Ideen für Passiv, E und R bleiben, bekommen aber das Zahlenbudget ihres Vorbilds. Xayah ist frei für ein 9. Spielzeug.
+Xayah ist noch frei für ein 9. Spielzeug.
 
 Quellen: Swarm-Seiten im LoL-Wiki: [Jinx](https://wiki.leagueoflegends.com/en-us/Swarm/Jinx), [Leona](https://wiki.leagueoflegends.com/en-us/Swarm/Leona), [Seraphine](https://wiki.leagueoflegends.com/en-us/Swarm/Seraphine), [Riven](https://wiki.leagueoflegends.com/en-us/Swarm/Riven), [Illaoi](https://wiki.leagueoflegends.com/en-us/Swarm/Illaoi), [Briar](https://wiki.leagueoflegends.com/en-us/Swarm/Briar), [Aurora](https://wiki.leagueoflegends.com/en-us/Swarm/Aurora), [Yasuo](https://wiki.leagueoflegends.com/en-us/Swarm/Yasuo)
 
@@ -362,10 +353,10 @@ Waffen setzen Zustände. Trifft der Zustand eines Spielers auf den eines anderen
 
 | Zustand A | Zustand B | Reaktion |
 | --- | --- | --- |
-| Nass (Wasserpistole, Bathys Seifenblasen) | Geladen (Batterie-Blitz, Rivets Nagelpistole) | Kurzschluss: Blitz springt durch alle nassen Gegner |
-| Klebrig (Knete-Minen, Bathys Saugnäpfe) | Gewirbelt (Windrädchen, Gales Sturmfront) | Knäuel: Gegner kleben zu einem großen Klumpen zusammen, +50 % Flächenschaden |
+| Nass (Wasserpistole, Bathys Blasenwelle) | Geladen (Batterie-Blitz, Rivets Nagelsalve) | Kurzschluss: Blitz springt durch alle nassen Gegner |
+| Klebrig (Knete-Minen, Maribels Nadelflug) | Gewirbelt (Windrädchen, Gales Windböe) | Knäuel: Gegner kleben zu einem großen Klumpen zusammen, +50 % Flächenschaden |
 | Brennend (Wunderkerzen) | Nass | Dampf: Nebelfeld, Gegner darin verlieren ihr Ziel |
-| Gefroren (Kühlakku) | Wucht (Eisenbahn, Clatterjaws Wagenkette, Crash) | Zersplittern: dreifacher Schaden, Splitter treffen Umstehende |
+| Gefroren (Kühlakku) | Wucht (Eisenbahn, Clatterjaws Rammsprung, Crash) | Zersplittern: dreifacher Schaden, Splitter treffen Umstehende |
 
 **2. Team-Leiste „Spielkiste“ (später, nicht in Version 1)**
 
