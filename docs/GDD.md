@@ -75,24 +75,30 @@ Gesteuert wird wie in Swarm: Laufen ist die Hauptaufgabe, Waffen feuern von selb
 
 **Basiswerte (aus Swarm übernommen, Einheiten in Unity: 100 Swarm-Einheiten = 1 m)**
 
-| Stat | Startwert | Stapelung |
+| Stat | Startwert | Art |
 | --- | --- | --- |
-| Bewegungstempo | 3,5 m/s | multiplikativ |
-| Aufsammelradius | 1,0 m | multiplikativ |
-| Krit-Chance | 5 % | additiv |
-| Krit-Schaden | 200 % | multiplikativ |
-| Max. Leben | je Figur | multiplikativ |
-| Rüstung | je Figur | multiplikativ |
-| Regeneration | je Figur, HP/s | additiv |
-| Schaden | 100 % | multiplikativ |
-| Abklingtempo | 0 | additiv |
-| Projektilanzahl | +0 | additiv |
-| Fläche | 100 % | multiplikativ |
-| Dauer | 100 % | multiplikativ |
-| EP-Gewinn | 100 % | multiplikativ |
-| Gold-Gewinn | 100 % | multiplikativ |
+| Bewegungstempo | 3,5 m/s | Prozent |
+| Aufsammelradius | 1,0 m | Prozent |
+| Krit-Chance | 5 % | flach |
+| Krit-Schaden | 200 % | Prozent |
+| Max. Leben | je Figur | flach (Passiv), Prozent (Meta) |
+| Rüstung | je Figur | flach |
+| Regeneration | 0 Leben/s | flach |
+| Schaden | 100 % | Prozent |
+| Abklingtempo | 0 | flach |
+| Projektilanzahl | +0 | flach |
+| Fläche | 100 % | Prozent |
+| Dauer | 100 % | Prozent |
+| EP-Gewinn | 100 % | Prozent |
+| Gold-Gewinn | 100 % | Prozent |
 
-Regel wie im Original: Boni aus derselben Quellenart stapeln multiplikativ, flache Werte (Abklingtempo, Krit-Chance, Regeneration, Projektilanzahl) additiv.
+**Stapel-Regeln**
+
+1. Flache Werte addieren sich auf den Grundwert (zwei Stufen Füllwatte = +300 Leben).
+2. Prozente aus derselben Quelle addieren sich (zwei Stufen Schärfer = +20 %, nicht ×1,21).
+3. Verschiedene Quellen multiplizieren sich: Passive im Run, Meta-Upgrades, Augmente und Figuren-Passiv sind je eine Quelle. Beispiel: Passiv +20 %, Meta +30 %, Augment +40 % = 1,2 × 1,3 × 1,4 = ×2,18.
+
+**Rüstung** (Formel aus League): erlittener Schaden = Schaden × 100 / (100 + Rüstung), Reduktion höchstens 75 %. Jeder weitere Punkt Rüstung bringt dadurch weniger.
 
 ## Spielfiguren
 
@@ -252,14 +258,14 @@ Alle Gegner sind Glitch-Monster aus Videospielen. Wie in Swarm gibt es vier Stuf
 | Mini-Boss | langsam, groß, harte Flächen- oder Einzelangriffe, Lebensbalken alle 1000 HP unterteilt | Bonus-Karte, viel Gold | Energie-Timer-Golem, Daily-Login-Drache, Mikrotransaktions-Kobold |
 | Boss | Ziel des Levels, kommt bei 15:00 | Sieg | siehe unten |
 
-**Boss-Regeln (wie Swarm):** 5 Minuten nach seinem Erscheinen wird der Boss wütend (+20 % Schaden für 30 s). Lebt er danach noch, löscht eine Nova alle Spieler aus. Bei Bossen mit zwei Phasen startet die Uhr mit Phase 2 neu.
+**Boss-Regeln:** Jeder Boss hat mindestens 3 Angriffsmuster und ab 50 % Leben eine zweite Phase. 5 Minuten nach dem Erscheinen wird der Boss wütend (+20 % Schaden für 30 s); lebt er danach noch, löscht eine Nova alle Spieler aus (wie Swarm). Mit Beginn der zweiten Phase startet der Wut-Timer neu.
 
-| Level | Boss | Kernmechanik | Swarm-Vorbild |
-| --- | --- | --- | --- |
-| 1 Kinderzimmer | **Der Wurm.exe**: riesiger Snake-Wurm aus Pixeln | gräbt sich durch den Teppich, taucht unter Spielern auf, Schwanz lässt Pixel-Fallen liegen | Rek'Sai |
-| 2 Garten | **Die Akku-Bestie**: wilde Handy-Kreatur, die bei leerem Akku rasend wird | Sturmangriffe in Linie, wird mit sinkendem Leben schneller | Briar |
-| 3 Dachboden | **Die Lootbox-Königin**: spuckt Elites aus Truhen | ruft Wellen, zieht Teile des Bodens weg, verwandelt Gegner in Elites | Bel'Veth |
-| 4 Wohnzimmer | **Der Endboss (Konsole)**: der Fernseher erwacht | Phase 1 Avatar im Raum, Phase 2 „Bluescreen“ flutet den Boden mit Pixelwasser (wie Aatrox' Ozean, stoppt bei halbem Raum) | Aatrox |
+| Level | Boss | Angriffsmuster | Phase 2 (ab 50 % Leben) | Swarm-Vorbild |
+| --- | --- | --- | --- | --- |
+| 1 Kinderzimmer | **Der Wurm.exe**: riesiger Snake-Wurm aus Pixeln | gräbt sich ein und taucht unter Spielern auf · Schwanzfeger, der Pixel-Fallen hinterlässt · spuckt Bug-Käfer | schneller, Fallen bleiben liegen, zweiter Kopf | Rek'Sai |
+| 2 Garten | **Die Akku-Bestie**: wilde Handy-Kreatur | Sturmangriff in Linie · Ladekabel-Peitsche im Kegel · Entladungsring | „Akku leer“: rasend, Sturmangriffe in Ketten | Briar |
+| 3 Dachboden | **Die Lootbox-Königin**: spuckt Elites aus Truhen | ruft Wellen aus Truhen · zieht Bodenteile weg · macht normale Gegner zu Elites | Truhenregen, Mimic-Doppelgängerin | Bel'Veth |
+| 4 Wohnzimmer | **Der Endboss (Konsole)**: der Fernseher erwacht | Controller-Laser · Fernbedienungs-Drohnen · Pixel-Fäuste | Bluescreen: Pixelflut steigt bis zur Raummitte, 50 Schaden alle 0,165 s bei Kontakt, Team weicht auf erhöhte Inseln aus | Aatrox |
 
 **Was Swarm vorgibt:** Elites sind keine eigenen Gegner, sondern größere, leuchtende Varianten normaler Gegner. Sie erscheinen nicht auf der Minimap und haben keinen Lebensbalken. Mini-Bosse haben einen bildschirmbreiten Lebensbalken und eigene Angriffe; der erste in Swarm hat große Flächenangriffe und ein Passiv, das in seiner Nähe auslöst. Genaue Spawnzeiten und Gegnerlisten pro Map veröffentlicht keine Quelle.
 
@@ -305,10 +311,12 @@ Vier Level in fester Reihenfolge, jedes schaltet das nächste frei. Jedes Level 
 
 | Level | Ort aus Spielzeugsicht | Megastruktur | Wirkung | Koop-Twist | Swarm-Vorbild |
 | --- | --- | --- | --- | --- | --- |
-| 1 Kinderzimmer | Teppich-Stadt, Bauklotztürme, Bettgebirge | Spieluhr | heilt alle Spieler um 50 % Max. Leben, lange Abklingzeit | läuft doppelt so schnell an, wenn 2 Spieler die Kurbel drehen | Healing Fountain |
-| 2 Garten | Sandkasten, Gartenschlauch-Fluss, Rasenwald | Murmelbahn-Kanone | feuert 30 s lang Murmelsalven | ein Spieler lädt Murmeln nach (Sammelobjekte), ein zweiter zielt | Ion Cannon |
-| 3 Dachboden | Kisten-Labyrinth, Spinnweben, alte Konsolen | Gefriertruhe | betäubt Gegner in großem Radius, mittlere Abklingzeit | wird ausgelöst, wenn 2 Schalter gleichzeitig gedrückt werden | Freeze Bomb |
-| 4 Wohnzimmer | Sofa-Gebirge, Couchtisch-Plateau, Fernseher als Kulisse | Pixelflut (Gefahr) | Pixelwasser steigt, 50 Schaden alle 0,165 s bei Kontakt, stoppt bei halbem Raum | Team muss gemeinsam auf erhöhte Inseln ausweichen | Primordian Ocean |
+| 1 Kinderzimmer | Teppich-Stadt, Bauklotztürme, Bettgebirge | Spieluhr | heilt alle Spieler um 50 % Max. Leben, lange Abklingzeit | lädt schneller, je mehr Spieler die Kurbel drehen | Heilbrunnen |
+| 2 Garten | Sandkasten, Gartenschlauch-Fluss, Rasenwald | Murmelbahn-Kanone | feuert 30 s lang Murmelsalven | ein Spieler lädt Murmeln nach (Sammelobjekte), ein zweiter zielt | Ionenkanone mit Energiezellen |
+| 3 Dachboden | Kisten-Labyrinth, Spinnweben, alte Konsolen | Gefriertruhe | betäubt Gegner in großem Radius, mittlere Abklingzeit | wird ausgelöst, wenn 2 Schalter gleichzeitig gedrückt werden | Frost-Kerne |
+| 4 Wohnzimmer | Sofa-Gebirge, Couchtisch-Plateau, Fernseher als Kulisse | Spielzeugsoldaten-Kolonne (West) und Wasserpistolen-Turm (Ost) | die Kolonne patrouilliert unzerstörbar und kämpft mit; der Turm feuert automatisch | Team kann sich der Kolonne anschließen oder sich aufteilen | verbündete Miss Fortune und automatische Kanone |
+
+Die Pixelflut gehört nur zur zweiten Phase des Endbosses; während des Runs steigt kein Wasser.
 
 **Gelände (wie Swarm)**
 
