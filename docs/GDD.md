@@ -68,7 +68,7 @@ Gesteuert wird wie in Swarm: Laufen ist die Hauptaufgabe, Waffen feuern von selb
 | Ultimate (ab Level 6) | R | RT |
 | Ping / Koop-Signal | mittlere Maustaste | LB |
 | Scoreboard | Tab | Select |
-| Auto-Laufen an/aus | F | noch offen |
+| Auto-Laufen an/aus | F | linken Stick drücken |
 
 **Kamera:** Top-down, schräg von oben (ca. 55°), feste Rotation, pro Spieler eigene Kamera, die etwa 22 m in der Breite zeigt (Startwert, per Test festlegen). Kein Nebel des Krieges.
 
@@ -107,7 +107,7 @@ Gesteuert wird wie in Swarm: Laufen ist die Hauptaufgabe, Waffen feuern von selb
 
 ## Spielfiguren
 
-Acht Spielzeuge, zwei davon von Anfang an spielbar; jedes hat eine Signaturwaffe, eine passive Fähigkeit, Fähigkeit 1 (ab Level 3) und eine Ultimate (ab Level 6). Anders als in Swarm hat jede Figur zusätzlich eine **Koop-Rolle** und einen **Team-Effekt**, der Mitspielern in der Nähe hilft.
+Acht Spielzeuge; welche davon zum Start spielbar sind, ist noch offen (siehe Offene Fragen). Jedes hat eine Signaturwaffe, eine passive Fähigkeit, Fähigkeit 1 (ab Level 3) und eine Ultimate (ab Level 6), jeweils 1:1 nach seinem Swarm-Vorbild. Dazu kommt ein kleiner **Koop-Zusatz** (Tabelle unter den Stilregeln).
 
 | Spielzeug | Vorbild | Leben / Rüstung | Passiv | Signaturwaffe (Stufe 1 → 5) | Evolution (nötiges Passiv) | Fähigkeit 1 (E) | Ultimate (R) | Freischaltung |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -160,7 +160,7 @@ Alle Zahlen sind Startwerte für den Prototyp und werden im Playtest angepasst. 
 
 **Regeln (wie Swarm)**
 
-- Waffe erneut wählen = nächste Stufe, maximal Stufe 5; jede der fünf Stufen übernimmt die Werte des Swarm-Vorbilds einzeln, die Tabelle unten zeigt nur Stufe 1 und 5
+- Waffe erneut wählen = nächste Stufe, maximal Stufe 5; jede der fünf Stufen übernimmt die Werte des Swarm-Vorbilds einzeln (Tabelle unten, Stufe 1 / 2 / 3 / 4 / 5)
 - Evolution, wenn: Waffe auf Stufe 5 **und** mindestens 1 Stufe des passenden Passivs **und** eine Bonus-Karte (Drop von Elites und Mini-Bossen) bietet sie an
 - Evolution ersetzt die Waffe dauerhaft durch eine stärkere Version
 - Werte in Swarm-Einheiten (100 Einheiten = 1 m in Unity); Abklingzeit in Sekunden; „→“ = Stufe 1 bis 5
@@ -169,28 +169,30 @@ Alle Zahlen sind Startwerte für den Prototyp und werden im Playtest angepasst. 
 
 **Waffenliste mit Balancing-Startwerten**
 
-| Waffe | Swarm-Vorbild | Verhalten | Abklingzeit | Schaden | Menge | Evolution | Passiv |
+| Waffe | Swarm-Vorbild | Verhalten | Abklingzeit (s) | Schaden | Menge / Größe / Dauer | Evolution | Passiv |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Erbsenpistole | UwU Blaster | Schüsse aufs nächste Ziel | 1 → 0,5 | 45 → 65 | 1 → 3 Schüsse | Erbsen-MG: doppelte Feuerrate | Abklingtempo |
-| Konfetti-Kanone | Vortex Glove | rotierender Projektilstrom | 0,35 → 0,25 | 35 → 45 | 1 → 3 Ströme | Konfetti-Wirbel: zweiter Strom gegenläufig | Regeneration |
-| Windrädchen | Cyclonic Slicers | kreisende Klingen mit Rückstoss | 7 | 55 → 65 | 2 → 6 | Sturmwindrad: dauerhaft aktiv | Regeneration |
-| Wasserpistole | Gatling Bunny-Guns | Kegel, Schaden über Zeit | 5 | 60 → 380 DPS | 8 → 10 s | Feuerwehrschlauch: verlangsamt, dann Betäubung | Dauer |
-| Wunderkerzen | Searing Shortbow | Pfeile hinterlassen Brandflächen | 8 | 40 → 120 DPS | 1 → 5 | Feuerwerk: Flächen wachsen, keine Abklingzeit | Fläche |
-| Taschenlampe | Lioness's Lament | Lichtsicheln nach vorn | 6 → 3 | 60 → 200 | 2 → 4 | Flutlicht: Strahlen in beide Richtungen | Abklingtempo |
-| Knete-Minen | Ani-Mines | Minenring mit Zeitzünder | 7 → 5 | 60 → 160 | 3 → 5 | Knallknete: Nachexplosionen | Fläche |
-| Flummi | Anti-Shark Sea Mine | springt zwischen Gegnern | 6 → 2 | 50 → 170 | 3 → 5 Sprünge | Endlos-Flummi: springt, solange Ziele da sind | Schaden |
-| Dartpistole | Battle Bunny Crossbow | Pfeilkegel, skaliert mit Krit | 2,5 → 2 | 90 → 170 | 3 → 5 | Dart-Dauerfeuer: 25 Pfeile im Halbkreis | Krit-Chance |
-| Bumerang | Blade-o-rang | fliegt hin und zurück | 6 → 4 | 40 → 80 | 1 → 5 | Bumerang-Fächer: teilt sich auf | Bewegungstempo |
-| Bauklotz-Regen | Bunny Mega-Blast | Klötze fallen auf zufällige Gegner | 7 → 4 | 120 → 320 | 2 → 4 Ziele | Turmeinsturz: großer Schlusseinschlag | Krit-Chance |
-| Murmelschleuder | Echoing Batblades | durchschlägt, prallt von Wänden ab | 3 → 1,5 | 35 → 115 | 4 → 6 | Murmellawine: +25 % Schaden je Abpraller | Projektilanzahl |
-| Spielzeugeisenbahn | Final City Transit | Zug fährt durch Gegner | 9 → 5 | 125 → 925 | 1 | Express: Explosionen, Hochschleudern, Gold | Schaden |
-| Kühlakku | Iceblast Armor | blockt Schaden, Frost-Nova | 18 → 16 | 50 → 190 | Betäubung 2 → 4 s | Tiefkühlfach: Schild, friert beim Bruch | Rüstung |
-| Glitzerspur | Paw Print Poisoner | Giftspur beim Laufen | – | 60 → 300 DPS | 2,5 → 6,5 s | Glitzerbombe: Schild und Tempo | Bewegungstempo |
-| Nachtlicht | Radiant Field | Aura, skaliert mit Max. Leben | – | 20 → 180 DPS | Radius 220 → 380 | Kuschelglut: Gegner explodieren beim Tod | Max. Leben |
-| Batterie-Blitz | Statikk Sword | Blitz springt zu Gegnern mit meisten HP | 5,5 → 2,5 | 100 → 460 | 5 → 9 Ziele | Kurzschluss-Gewitter: Stromfelder | Max. Leben |
-| Aufzieh-Gorilla | T.I.B.B.E.R.S | Begleiter, der zuschlägt | 13 | 100 → 420 | 20 → 28 s | King-Size-Gorilla: größer, schneller | Dauer |
-| Stecker ziehen | The Annihilator | verzögerter Schlag, tötet normale Gegner | 100 → 60 | 1000 → 1800 | 1 | Stromausfall: größere EP-Kugeln, Gold-Chance | EP |
-| Aufzieh-Maus | YuumiBot | Drohne rammt Gegner, sammelt EP | 20 → 16 | 80 → 480 | 10 → 14 s | Mäusefamilie: lässt Heilpakete fallen | Aufsammelradius |
+| Erbsenpistole | UwU Blaster | Schüsse aufs nächste Ziel | 1 / 0,85 / 0,7 / 0,65 / 0,5 | 45 / 50 / 55 / 60 / 65 | Schüsse 1 / 1 / 2 / 2 / 3 | Erbsen-MG: Abklingzeit 0,25, 3 Schüsse à 65 | Abklingtempo |
+| Konfetti-Kanone | Vortex Glove | rotierender Projektilstrom | 0,35 / 0,3 / 0,3 / 0,25 / 0,25 | 35 / 40 / 40 / 45 / 45 | Ströme 1 / 1 / 2 / 2 / 3 | Konfetti-Wirbel: zweiter Strom gegenläufig, 45 | Regeneration |
+| Windrädchen | Cyclonic Slicers | kreisende Klingen mit Rückstoß | 7 | 55 / 55 / 60 / 60 / 65 | Klingen 2 / 3 / 4 / 5 / 6; Umlauf 7 / 8 / 8 / 9 / 9 s | Sturmwindrad: 6 Klingen, dauerhaft | Regeneration |
+| Wasserpistole | Gatling Bunny-Guns | Kegel, Schaden über Zeit | 5 | 15 / 35 / 55 / 75 / 95 pro Tick (4 Ticks/s) | Reichweite 725 / 775 / 825 / 875 / 925; Dauer 8 / 8,5 / 9 / 9,5 / 10 s | Feuerwehrschlauch: Reichweite 975, 115 pro Tick, stapelnde Verlangsamung, dann Betäubung | Dauer |
+| Wunderkerzen | Searing Shortbow | Pfeile hinterlassen Brandflächen (Radius 200, 5 s) | 8 | 40 / 60 / 80 / 100 / 120 pro s | Pfeile 1 / 2 / 3 / 4 / 5 | Feuerwerk: keine Abklingzeit, 6 Pfeile, Flächen wachsen in den ersten 3 s | Fläche |
+| Taschenlampe | Lioness's Lament | Lichtsicheln nach vorn (Reichweite 450) | 6 / 6 / 4,5 / 4,5 / 3 | 60 / 95 / 130 / 165 / 200 | Strahlen 2 / 3 / 3 / 4 / 4 | Flutlicht: Reichweite 1250, 235, 1 s Vorbereitung | Abklingtempo |
+| Knete-Minen | Ani-Mines | Minenring mit Zeitzünder | 7 / 6 / 6 / 5 / 5 | 60 / 85 / 110 / 135 / 160 | Minen 3 / 3 / 4 / 4 / 5; Explosion 300 / 350 / 350 / 400 / 400 | Knallknete: 160 + Nachexplosion 70 | Fläche |
+| Flummi | Anti-Shark Sea Mine | springt zwischen Gegnern | 6 / 5 / 4 / 3 / 2 | Kontakt 45 / 50 / 55 / 60 / 65; Explosion 50 / 80 / 110 / 140 / 170 | Sprünge 3 / 4 / 4 / 5 / 5 | Endlos-Flummi: Kontakt 70, Explosion 200, springt, solange Ziele da sind | Schaden |
+| Dartpistole | Battle Bunny Crossbow | Pfeilkegel, skaliert mit Krit | 2,5 / 2,25 / 2,25 / 2 / 2 | 90 / 110 / 130 / 150 / 170 | Pfeile 3 / 3 / 4 / 4 / 5; Extra-Krit 10 / 20 / 20 / 30 / 30 % | Dart-Dauerfeuer: 25 Pfeile à 170 | Krit-Chance |
+| Bumerang | Blade-o-rang | fliegt hin und zurück | 6 / 5 / 5 / 4 / 4 | 40 / 50 / 60 / 70 / 80 | Bumerangs 1 / 2 / 3 / 4 / 5 | Bumerang-Fächer: 5 à 110 | Bewegungstempo |
+| Bauklotz-Regen | Bunny Mega-Blast | Klötze fallen auf zufällige Gegner (Radius 180) | 7 / 7 / 5,5 / 5,5 / 4 | 120 / 170 / 220 / 270 / 320 | Ziele 2 / 3 / 3 / 4 / 4 | Turmeinsturz: 370, 30 % Extra-Krit | Krit-Chance |
+| Murmelschleuder | Echoing Batblades | durchschlägt, prallt von Wänden ab | 3 / 3 / 2,25 / 2,25 / 1,5 | 35 / 55 / 75 / 95 / 115 | Murmeln 4 / 5 / 5 / 6 / 6 | Murmellawine: 7 Murmeln, +25 % je Abpraller | Projektilanzahl |
+| Spielzeugeisenbahn | Final City Transit | Zug fährt durch Gegner | 9 / 8 / 7 / 6 / 5 | 125 / 325 / 525 / 725 / 925 + 500 % Rüstung | 1 Zug | Express: Hochschleudern, Explosionen, Gold-Chance | Schaden |
+| Kühlakku | Iceblast Armor | blockt Schaden, Frost-Nova | 18 / 18 / 17 / 17 / 16 | 50 / 85 / 120 / 155 / 190 + 250 % Rüstung | Radius 600 / 640 / 680 / 720 / 760; Betäubung 2 / 3 / 3 / 4 / 4 s | Tiefkühlfach: Schild 200 + 20 % Max. Leben, 5 s Betäubung | Rüstung |
+| Glitzerspur | Paw Print Poisoner | Giftspur beim Laufen | – | 60 / 120 / 180 / 240 / 300 pro s | Größe 150 / 225 / 300 / 300 / 300; Dauer 2,5 / 3,5 / 4,5 / 5,5 / 6,5 s | Glitzerbombe: 7,5 s, stapelnd Tempo und Schild | Bewegungstempo |
+| Nachtlicht | Radiant Field | Aura, skaliert mit Max. Leben | – | 20 / 60 / 100 / 140 / 180 pro s + 14 % Max. Leben | Radius 220 / 260 / 275 / 340 / 380 | Kuschelglut: Radius 385, +20 % Max. Leben, Gegner explodieren (300) | Max. Leben |
+| Batterie-Blitz | Statikk Sword | Blitz springt zu Gegnern mit den meisten HP | 5,5 / 4 / 4 / 2,5 / 2,5 | 100 / 190 / 280 / 370 / 460 | Ziele 5 / 5 / 7 / 7 / 9 | Kurzschluss-Gewitter: 3 s Stromfelder | Max. Leben |
+| Aufzieh-Gorilla | T.I.B.B.E.R.S | Begleiter, der zuschlägt | 13 | 100 / 180 / 260 / 340 / 420 | Schlagweite 375 / 375 / 425 / 425 / 475; Lebensdauer 20 / 22 / 24 / 26 / 28 s | King-Size-Gorilla: 500, Schlagweite 712, 30 s | Dauer |
+| Stecker ziehen | The Annihilator | verzögerter Schlag (Radius 1700) | 100 / 90 / 80 / 70 / 60 | 1000 / 1200 / 1400 / 1600 / 1800 | 1 | Stromausfall: 2000, größere EP-Kugeln, 35 % Gold-Chance | EP |
+| Aufzieh-Maus | YuumiBot | Drohne rammt Gegner, sammelt EP | 20 / 20 / 18 / 18 / 16 | 80 / 180 / 280 / 380 / 480 | Dauer 10 / 12 / 12 / 14 / 14 s | Mäusefamilie: lässt Heilpakete fallen | Aufsammelradius |
+
+Quelle: [Swarm/Weapons im LoL-Wiki](https://wiki.leagueoflegends.com/en-us/Swarm/Weapons). Werte in Swarm-Einheiten.
 
 **Neue Koop-Waffen** (wirken nur mit Mitspielern voll; solo bekommt man eine abgeschwächte Ersatzversion mit einer KI-Spielzeugfigur als Partner)
 
@@ -276,7 +278,19 @@ Alle Gegner sind Glitch-Monster aus Videospielen. Wie in Swarm gibt es vier Stuf
 
 **Was Swarm vorgibt:** Elites sind keine eigenen Gegner, sondern größere, leuchtende Varianten normaler Gegner. Sie erscheinen nicht auf der Minimap und haben keinen Lebensbalken. Mini-Bosse haben einen bildschirmbreiten Lebensbalken und eigene Angriffe; der erste in Swarm hat große Flächenangriffe und ein Passiv, das in seiner Nähe auslöst. Genaue Spawnzeiten und Gegnerlisten pro Map veröffentlicht keine Quelle.
 
-**Gegnerwerte:** Swarm veröffentlicht weder Leben noch Schaden oder Tempo einzelner Gegner. Die Startwerte werden aus dem Waffenschaden abgeleitet (wie viele Treffer ein Gegner aushält) und im Prototyp festgelegt.
+**Gegnerwerte (Startwerte, eigene Ableitung):** Swarm veröffentlicht weder Leben noch Schaden oder Tempo einzelner Gegner. Die Werte sind deshalb aus dem Waffenschaden abgeleitet: Ein normaler Standard-Gegner stirbt am Anfang an einem Treffer der Erbsenpistole (45), eine Elite hält etwa 2 s Dauerbeschuss eines frühen Builds aus. Werte für Story, Gegnerstufe 0.
+
+| Rolle | Beispiel | Leben | Schaden pro Treffer | Angriffsintervall | Tempo |
+| --- | --- | --- | --- | --- | --- |
+| Standard | Bug-Käfer | 40 | 10 | 1 s | 3,0 m/s |
+| Schnell | Ladekringel | 25 | 8 | 1 s | 3,3 m/s |
+| Zäh | Pixel-Schleim | 120 | 15 | 1,2 s | 2,2 m/s |
+| Fernkampf | Pop-up-Fenster | 50 | 12 (Geschoss, 6 m) | 2,5 s | 2,0 m/s |
+| Elite | jede Rolle | ×20 | ×2 | wie Rolle | wie Rolle |
+| Mini-Boss | Energie-Timer-Golem | 5000 (5 Abschnitte) | Fähigkeiten 80–150 | 3–5 s | 1,8 m/s |
+| Boss | Wurm.exe | 150 000 | Fähigkeiten 150–300 | 3–4 s | je Muster |
+
+**Gegnerstufe:** Jede Stufe gibt ×1,6 Leben, ×1,25 Schaden und +5 % Tempo. Stufe +1 ab 8:00, +2 ab 12:00 (Wellen-Kurve). Gegner sind langsamer als Spieler (3,5 m/s), nur schnelle kommen nahe heran. Boss-Leben ist auf 2–3 Minuten Kampf ausgelegt, gemessen am geschätzten Schaden eines vollen Builds; alles wird im Prototyp nachjustiert.
 
 **Kollision:** Gegner schieben sich gegenseitig weich auseinander und blockieren Spieler leicht. Dashes gehen durch Gegner hindurch.
 
@@ -353,12 +367,12 @@ Ein Run dauert 15:00 Spielzeit plus Bosskampf, real etwa 20–25 Minuten, weil L
 | 5:00 | erste Glitch-Truhe (Augment-Abstimmung) |
 | 7:00 | zweiter Mini-Boss |
 | 10:00 | zweite Glitch-Truhe |
-| 11:00 | dritter Mini-Boss |
+| 11:00 | Mini-Boss 1 und 2 zusammen |
 | 15:00 | Boss erscheint, Wut-Timer 5:00 läuft |
 
 **Level-up:** Das Spiel pausiert, jeder Spieler bekommt bis zu 3 Karten (Waffe oder Passiv) und hat 30 s Zeit; danach wird zufällig gewählt. Neu-Würfeln gibt es nur über das Meta-Upgrade. Es geht weiter, wenn alle gewählt haben. Level-Grenze 99, jedes Level-up gibt 10 Gold.
 
-**EP:** Besiegte Gegner lassen EP-Kugeln fallen; wer sie im Aufsammelradius einsammelt, gibt allen Mitspielern gleich viel EP. Der EP-Bedarf pro Level steigt mit der Spielerzahl, damit ein Team nicht schneller levelt als ein Solo-Spieler.
+**EP:** Besiegte Gegner lassen EP-Kugeln fallen; wer sie im Aufsammelradius einsammelt, gibt allen Mitspielern gleich viel EP. Der EP-Bedarf pro Level steigt mit der Spielerzahl, damit ein Team nicht schneller levelt als ein Solo-Spieler: ×1 / 1,6 / 2,2 / 2,8, derselbe Faktor wie bei der Gegneranzahl, weil mit mehr Gegnern entsprechend mehr EP fallen.
 
 **Bonus-Karten** (Swarm: Access Cards): Drop von Elites und Mini-Bossen. Aufheben gibt jedem Spieler eine Gratis-Wahl mit 1 Angebot, das eine Evolution sein kann. Ist nichts mehr zu verbessern: 25 % Leben oder 25 Gold.
 
@@ -401,7 +415,7 @@ Waffen setzen Zustände. Trifft der Zustand eines Spielers auf den eines anderen
 **5. Koop-Waffen und Team-Effekte**
 
 - Dosentelefon, Staffelstab und Picknickdecke wirken nur mit anderen voll (Abschnitt Waffen)
-- Jede Figur hat einen Team-Effekt im Umkreis (Abschnitt Spielfiguren)
+- Jede Figur hat einen kleinen Koop-Zusatz neben ihrem Swarm-Kit (Abschnitt Spielfiguren)
 - Team-Augmente wie „Bande“ und „Erste Hilfe“ belohnen Zusammenbleiben
 
 **6. Koop-Megastrukturen und Portale**
@@ -420,7 +434,7 @@ Waffen setzen Zustände. Trifft der Zustand eines Spielers auf den eines anderen
 
 Gold bleibt nach jedem Run, egal ob Sieg oder Niederlage, und wird im Hauptmenü für dauerhafte Upgrades ausgegeben. Quellen: Level-ups, Kisten, Elites, Mini-Bosse, Glitch-Portale, Ziele.
 
-Im Koop gelten Meta-Upgrades nur für den Spieler, dem sie gehören.
+Im Koop gelten Meta-Upgrades nur für den Spieler, dem sie gehören. Welche Level und Schwierigkeiten die Gruppe wählen kann, bestimmen die Freischaltungen des Hosts; jeder Spieler kann nur Figuren nehmen, die er selbst freigeschaltet hat. Der Speicherstand liegt in der Cloud (Unity Cloud Save), weil das Spiel ohnehin immer online ist.
 
 | Upgrade | Bonus pro Stufe | Max. Stufen |
 | --- | --- | --- |
@@ -472,7 +486,7 @@ Unity 6 mit URP, Koop von Anfang an mitgedacht, Inhalte komplett datengetrieben.
 
 **Kernentscheidungen**
 
-- **Netzwerk:** Netcode for GameObjects 2 mit dem Multiplayer-Services-Paket (Sessions: Lobby und Relay in einer API). Lobby-System von Anfang an: Session erstellen, per Code oder aus einer Liste beitreten, Figur wählen, Bereit-Status. Host ist autoritativ, kein eigener Server. Steam (Freunde einladen) kommt später als zweiter Weg in dieselbe Lobby. Kein lokaler Koop. Das Spiel ist immer online: Auch Solo läuft als Session mit einem Spieler, einen Offline-Modus gibt es nicht. Fällt der Host aus, pausiert das Spiel; kommt er nicht innerhalb eines Zeitfensters zurück, ist der Run verloren.
+- **Netzwerk:** Netcode for GameObjects 2 mit dem Multiplayer-Services-Paket (Sessions: Lobby und Relay in einer API). Lobby-System von Anfang an: Session erstellen, per Code oder aus einer Liste beitreten, Figur wählen, Bereit-Status. Host ist autoritativ, kein eigener Server. Steam (Freunde einladen) kommt später als zweiter Weg in dieselbe Lobby. Kein lokaler Koop. Das Spiel ist immer online: Auch Solo läuft als Session mit einem Spieler, einen Offline-Modus gibt es nicht. Fällt der Host aus, pausiert das Spiel; kommt er nicht innerhalb von 60 s zurück, ist der Run verloren. Verliert ein Mitspieler die Verbindung, steht seine Figur bis zu 120 s unverwundbar und reglos da; kommt er zurück, spielt er mit seinem Build weiter, sonst verlässt die Figur den Run und Gegneranzahl und EP-Bedarf sinken auf die neue Spielerzahl.
 - **Gegner-Horde:** keine GameObjects pro Gegner. Der Host simuliert alle Gegner in Arrays mit Jobs und Burst; Clients bekommen kompakte Snapshots (ID, Position, HP-Stufe) mehrmals pro Sekunde und interpolieren. Ziel wie Swarm: etwa 550 aktive Gegner, Spitzen bis 1000 abfangen, 60 FPS.
 - **Rendering der Horde:** GPU-Instancing (Graphics.RenderMeshInstanced) mit Vertex-Animation-Texturen statt Animator.
 - **Projektile:** ebenfalls in Arrays; nur Spieler-Eingaben, Level-up-Wahlen und Ereignisse laufen über RPCs.
@@ -490,7 +504,7 @@ Unity 6 mit URP, Koop von Anfang an mitgedacht, Inhalte komplett datengetrieben.
 
 Quelle: [The Tech Behind Swarm](https://www.riotgames.com/en/news/the-tech-behind-swarm)
 
-**Repo** (vorgeschlagen: `Nicksgeschaft/toypocalypse`)
+**Repo** (GitHub: `Nicksgeschaft/toypocalypse`)
 
 ```
 toypocalypse/
@@ -510,7 +524,7 @@ toypocalypse/
       Art/             eigene Modelle, Texturen, VFX
       Audio/
   docs/
-    GDD.md             Link zum Game Design Document
+    GDD.md             Kopie dieses Dokuments
   Packages/
   ProjectSettings/
   .gitignore           Unity-Vorlage
@@ -582,22 +596,14 @@ Erst das Spielgefühl solo, dann sofort Netzwerk, damit Koop nicht nachträglich
 
 ## Offene Fragen
 
-- [x] Repo Nicksgeschaft/toypocalypse auf GitHub anlegen
-- [ ] Low-Poly-Moodboard und Test-Figur (Rivet) erstellen
-- [ ] Mini-Boss-Zeitpunkte (3:00, 7:00, 11:00) sind geschätzt, das Wiki nennt keine; im Playtest festlegen
-- [ ] Eigene Passiv-, E- und R-Ideen auf das Zahlenbudget der Swarm-Vorbilder abstimmen
-- [ ] Wellen-Kurve und EP-Kurve im Prototyp testen
+- [ ] Startfiguren: Im Chat wurden Knuckle und Bathy festgelegt, die Tabelle führt aktuell Knuckle, Bathy und Rivet als Start. Welche zwei sind es, und welche Figur bekommt M1?
+- [ ] Englische Namen für Figuren-Fähigkeiten, Waffen, Passive, Augmente, Gegner und Level festlegen
+- [ ] Low-Poly-Moodboard und eine Test-Figur erstellen
+- [ ] Mini-Boss-Zeitpunkte (3:00, 7:00, 11:00), Wellen-Kurve, EP-Kurve und Gegnerwerte im Prototyp testen
+- [ ] Evolutions-Passiv für Bathy, Clatterjaw und Jack Zero klären (Wiki zeigt nur ein Symbol)
+- [ ] Kombo-Dauern und KI-Partner für Solo festlegen (später)
 - [ ] Musik-Richtung festlegen (später)
 - [ ] Story und Welt: Wem gehört das Kinderzimmer, warum kommen die Glitch-Monster? (später)
-- [ ] Startfiguren: Rivet und Bathy sind Start. Bleibt Knuckle dritte Startfigur, oder bekommt er eine Freischaltung (Vorschlag: Level 1 auf Story beenden)?
-- [ ] EP-Bedarf: Faktor pro Spielerzahl festlegen (Vorschlag ×1 / 1,6 / 2,2 / 2,8 wie bei der Gegneranzahl)
-- [ ] Host-Ausfall: Länge des Zeitfensters festlegen (Vorschlag 60 s); klären, was passiert, wenn ein Mitspieler die Verbindung verliert
-- [ ] Meta-Fortschritt im Koop: Wessen Freischaltungen bestimmen Level und Schwierigkeit der Gruppe? Speicherstand lokal oder in der Cloud?
-- [ ] Englische Namen für Waffen, Passive, Augmente, Gegner und Level festlegen
-- [ ] Waffentabelle um die Stufen 2 bis 4 aus dem Swarm-Wiki ergänzen
-- [ ] Gegnerwerte (Leben, Schaden, Tempo, Angriffsintervall) aus dem Waffenschaden ableiten
-- [ ] Controller-Taste für Auto-Laufen festlegen
-- [ ] Kombo-Dauern und KI-Partner für Solo festlegen (später)
 
 ## Quellen
 

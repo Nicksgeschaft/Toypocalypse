@@ -31,7 +31,8 @@ Das Projekt wird skalierbar und im AAA-Stil gebaut: Systeme, die auf vollen Umfa
 - **Buffs:** Normale Gegner tragen keine, Elites teilen einen pro Gruppe, nur Bosse und Mini-Bosse haben eigene.
 - **Determinismus light:** Spawn-Wellen über gemeinsamen Seed.
 - **Einheiten:** 100 Swarm-Einheiten = 1 m in Unity. Werte aus dem GDD beim Eintragen umrechnen.
-- **Stapelung:** Boni derselben Quellenart multiplikativ; Abklingtempo, Krit-Chance, Regeneration und Projektilanzahl additiv.
+- **Stapelung:** Flache Werte (Leben aus Passiven, Rüstung, Abklingtempo, Krit-Chance, Regeneration, Projektilanzahl) addieren sich. Prozente aus derselben Quelle addieren sich, verschiedene Quellen (Run-Passive, Meta, Augmente, Figuren-Passiv) multiplizieren sich.
+- **Formeln:** Schaden nach Rüstung = Schaden × 100 / (100 + Rüstung), Reduktion höchstens 75 %. Abklingzeit = Basis × 100 / (100 + Abklingtempo).
 
 ## Code-Standards
 
