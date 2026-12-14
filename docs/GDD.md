@@ -23,7 +23,7 @@ Toypocalypse ist ein Koop-Bullet-Heaven für 1–4 Spieler in Unity, dessen Kern
 - Koop ist der Kern statt Beiwerk: Kombos zwischen Waffen, Team-Fähigkeiten, Koop-Türme, kein Herumsitzen beim Tod (Abschnitt „Koop“)
 - Keine Boost- oder Quest-Türme (Miss-Fortune- und Yuumi-Pendant) in Version 1
 
-**Plattform:** PC (Windows), Release zuerst auf itch.io; Online-Koop über Lobby mit Code.
+**Plattform:** PC (Windows), Release zuerst auf itch.io; Online-Koop über Lobby mit Code. Das Spiel braucht immer eine Internetverbindung, auch solo. Spielsprache ist nur Englisch; die deutschen Namen in diesem Dokument sind Arbeitstitel.
 
 ## Setting & Ton
 
@@ -68,10 +68,13 @@ Gesteuert wird wie in Swarm: Laufen ist die Hauptaufgabe, Waffen feuern von selb
 | Ultimate (ab Level 6) | R | RT |
 | Ping / Koop-Signal | mittlere Maustaste | LB |
 | Scoreboard | Tab | Select |
+| Auto-Laufen an/aus | F | noch offen |
 
-**Kamera:** Top-down, schräg von oben (ca. 55°), feste Rotation, pro Spieler eigene Kamera. Kein Nebel des Krieges.
+**Kamera:** Top-down, schräg von oben (ca. 55°), feste Rotation, pro Spieler eigene Kamera, die etwa 22 m in der Breite zeigt (Startwert, per Test festlegen). Kein Nebel des Krieges.
 
-**Auto-Zielen:** wählt das nächste Ziel in Reichweite; manuelles Zielen zeigt mit Maus oder Stick.
+**Auto-Zielen:** wählt das nächste Ziel in Reichweite; manuelles Zielen zeigt mit Maus oder Stick. Normale Waffen zielen immer automatisch, Signaturwaffen folgen der Zielrichtung.
+
+**Ohne Taste:** Megastrukturen bedient man durch Hineinstellen, Bonus-Karten sammelt man durch Drüberlaufen.
 
 **Basiswerte (aus Swarm übernommen, Einheiten in Unity: 100 Swarm-Einheiten = 1 m)**
 
@@ -100,6 +103,8 @@ Gesteuert wird wie in Swarm: Laufen ist die Hauptaufgabe, Waffen feuern von selb
 
 **Rüstung** (Formel aus League): erlittener Schaden = Schaden × 100 / (100 + Rüstung), Reduktion höchstens 75 %. Jeder weitere Punkt Rüstung bringt dadurch weniger.
 
+**Abklingtempo** (Formel aus League): Abklingzeit = Basis × 100 / (100 + Abklingtempo). 100 Abklingtempo halbieren die Abklingzeit.
+
 ## Spielfiguren
 
 Acht Spielzeuge, zwei davon von Anfang an spielbar; jedes hat eine Signaturwaffe, eine passive Fähigkeit, Fähigkeit 1 (ab Level 3) und eine Ultimate (ab Level 6). Anders als in Swarm hat jede Figur zusätzlich eine **Koop-Rolle** und einen **Team-Effekt**, der Mitspielern in der Nähe hilft.
@@ -108,7 +113,7 @@ Acht Spielzeuge, zwei davon von Anfang an spielbar; jedes hat eine Signaturwaffe
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Knuckle, Kuschelgorilla | Leona | 1000 / 25 | Champion-Herz: Fläche wächst mit Rüstung (0,03 %), Leben (0,001 %) und Regeneration (0,075 %) | Stoffarm-Hieb: Schlag im Kegel nach vorn (550 Reichweite, 38°), 40 → 180 + 300 % Rüstung, Abklingzeit 2,75 → 1,75 s | Champion-Runde: Reichweite 850, Abklingzeit 1,5 s, 180 + 300 % Rüstung; Treffer sind 7 s „angezählt“, Schaden von Knuckles anderen Waffen oder von Mitspielern löst 300 Bonusschaden aus (Blechhaut) | Deckung: +100 % Rüstung und Schild 25 % Max. Leben für 3 s; Gegner im Radius 300 nehmen dabei 288 (+32/Level) pro s; bei Ende Explosion (Radius 400) 160 (+15/Level), dann 2 s erneut Schild; 17 s | K.-o.-Schlag: Faust schlägt nach 0,6 s im Zielgebiet ein (Radius 500), 180 (+20/Level), 3 s Betäubung, danach 12 s Schadenszone; 80 s | Start |
 | Bathy, Gummi-Oktopus | Seraphine | 1000 / 0 | Echo im Wasser: 25 % Chance, dass Waffen-Geschosse nach 0,25 s wiederholt werden | Blasenwelle: Wellen aus Seifenblasen im Bogen in Zielrichtung (900 Reichweite), jede trifft alle durchquerten Gegner und verlangsamt um 80 % für 4 s; 1 → 5 Wellen, 90 → 170, Abklingzeit 3 → 2 s | Strudel-Echo: 6 Wellen, 190, prallen am Ende zurück zu Bathy und treffen erneut; 2 s (Passiv offen) | Blasenschild: Schild 345 (+5/Level) für Bathy und Verbündete im Radius 800 für 3 s, +100 % Tempo, solange er hält; 16 s | Saugnapf-Sprechstunde: 1,25 s Wirken, Team 3 s unverwundbar, alle Gegner werden 2,5 s festgesaugt, danach Druckwelle 180 (+20/Level), stößt weg; 90 s | Start |
-| Rivet, Aufzieh-Kaninchen | Jinx | 1000 / 0 | Voll aufgezogen: nach 70 Kills oder 1 Elite 8 s lang +150 Abklingtempo und +2,5 % Tempo je bisheriger Auslösung, klingt ab | Nagelsalve: Salven elektrischer Nägel in Zielrichtung (1500 Reichweite), jede trifft den ersten Gegner; 3 → 7 Salven à 20, Abklingzeit 2,5 s | Nagel-Dauerfeuer: 7 Salven, Abklingzeit 1,25 s, Nägel durchschlagen (8 + 40 % Schaden an weiteren Zielen) (Batterie) | Ohren-Raketen: 9 Raketen im 90°-Kegel, fliegen in zufällige Richtungen, explodieren im Radius 300 für 49 (+6/Level); 8 s | Mega-Nagel: ein Riesen-Nagel, explodiert am ersten Gegner (Radius 600), 450 (+50/Level), +0–200 % nach fehlendem Leben des Ziels; 50 s | Level 1 auf Story beenden |
+| Rivet, Aufzieh-Kaninchen | Jinx | 1000 / 0 | Voll aufgezogen: nach 70 Kills oder 1 Elite 8 s lang +150 Abklingtempo und +2,5 % Tempo je bisheriger Auslösung, klingt ab | Nagelsalve: Salven elektrischer Nägel in Zielrichtung (1500 Reichweite), jede trifft den ersten Gegner; 3 → 7 Salven à 20, Abklingzeit 2,5 s | Nagel-Dauerfeuer: 7 Salven, Abklingzeit 1,25 s, Nägel durchschlagen (8 + 40 % Schaden an weiteren Zielen) (Batterie) | Ohren-Raketen: 9 Raketen im 90°-Kegel, fliegen in zufällige Richtungen, explodieren im Radius 300 für 49 (+6/Level); 8 s | Mega-Nagel: ein Riesen-Nagel, explodiert am ersten Gegner (Radius 600), 450 (+50/Level), +0–200 % nach fehlendem Leben des Ziels; 50 s | Start |
 | Clatterjaw, Nachzieh-Krokodil | Riven | 1000 / 20 | Holzpanzer: +0–15 % Schaden je nach Entfernung; Schild aus 25 % des verursachten Schadens, zerfällt in 1 s | Anlauf-Biss: lädt 8 pro 25 gelaufene Einheiten (max. 100), dauerhaft +5 → 25 % Tempo; bei 100 Ladung Sprint (+75 %) und Biss im Radius 650, 65 → 245, jeder 2. Biss schleudert 0,55 s hoch | Volldampf-Biss: zweiter Aufprall nach 0,4 s, je 290, +25 % Tempo (Passiv offen) | Rammsprung: Dash 250, Aufprall Radius 250, 135 (+15/Level), 2 s Betäubung; 8 s | Entgleist: 15 s +100 % Tempo, verstärkter Biss, Rammsprung sofort bereit; jeder Dash schickt eine Holzsplitter-Welle rundum, 90 (+10/Level); 100 s | 500 Gegner mit Nahkampfwaffen besiegen |
 | Jack Zero, Schachtelteufel | Illaoi | 1500 / 15 | Überraschung für alle: Verbündete in der Nähe jeder Box bekommen +10 Leben/s pro Box | Kisten-Schlag: Schlag auf den Boden (Radius 300), 125 → 275; dort springt eine Box mit Feder auf, die 8 → 10 s lebt und alle 3 s zum nächsten Gegner schlägt (800 × 300), 70 → 120; Abklingzeit 5 → 4 s | Riesen-Überraschung: Boxen leben 12 s, Krit-Chance = Chance auf Riesen-Box mit doppeltem Schaden; 4 s (Passiv offen) | Federhieb: Feder schlägt in einer Linie (825 × 210), 100 (+5/Level), 1,5 s hochgeschleudert, am Ende neue Box; 2 Ladungen, je 12 s | Kiste auf!: Sprung mit Schockwelle (Radius 500), 490 (+10/Level), 8 s +150 Abklingtempo, 6 Boxen rundum; 90 s | Level 2 auf Story beenden |
 | Crash, Stunt-Dummy | Briar | 1200 / 15 | Crashtest: bis +60 % Schaden und +100 % Tempo je nach fehlendem Leben | Rollschuh-Kick: zwei 200°-Bögen (Radius 300, +10 → 50 %), 25 → 145 + 5 % Max. Leben, Abklingzeit 2 → 1,6 s | Totalschaden: Radius 400, 145 + 5 % Max. Leben, Kratzer-Blutung 8 s, 40 pro Stapel/s (Füllwatte) | Stuntrausch: Dash, 6 s Rausch mit 25 % weniger Schaden (50 % unter halbem Leben), greift automatisch an, jeder Treffer heilt 10 (+5 % fehlendes Leben), Signatur +250 Abklingtempo; erneut drücken: Jubelschrei 95 (+5/Level), heilt 40 % Max. Leben; 17 s | Kanonenstart: schießt sich zu einem beliebigen Punkt der Karte, unverwundbar im Flug, Explosion (Radius 575) 140 (+10/Level), danach verstärkter Rausch; 120 s | 3 Waffen auf Stufe 5 in einem Run |
@@ -155,10 +160,12 @@ Alle Zahlen sind Startwerte für den Prototyp und werden im Playtest angepasst. 
 
 **Regeln (wie Swarm)**
 
-- Waffe erneut wählen = nächste Stufe, maximal Stufe 5; Stufe 5 ist ein deutlich spürbarer Sprung, damit sich Ausbauen statt Streuen lohnt
+- Waffe erneut wählen = nächste Stufe, maximal Stufe 5; jede der fünf Stufen übernimmt die Werte des Swarm-Vorbilds einzeln, die Tabelle unten zeigt nur Stufe 1 und 5
 - Evolution, wenn: Waffe auf Stufe 5 **und** mindestens 1 Stufe des passenden Passivs **und** eine Bonus-Karte (Drop von Elites und Mini-Bossen) bietet sie an
 - Evolution ersetzt die Waffe dauerhaft durch eine stärkere Version
 - Werte in Swarm-Einheiten (100 Einheiten = 1 m in Unity); Abklingzeit in Sekunden; „→“ = Stufe 1 bis 5
+
+**Startpool:** Von Anfang an freigeschaltet sind Windrädchen, Wasserpistole, Taschenlampe, Wunderkerzen und Erbsenpistole; alle anderen Waffen kommen über Ziele. Auch die Signaturwaffe steigt über Level-up-Karten auf.
 
 **Waffenliste mit Balancing-Startwerten**
 
@@ -269,6 +276,10 @@ Alle Gegner sind Glitch-Monster aus Videospielen. Wie in Swarm gibt es vier Stuf
 
 **Was Swarm vorgibt:** Elites sind keine eigenen Gegner, sondern größere, leuchtende Varianten normaler Gegner. Sie erscheinen nicht auf der Minimap und haben keinen Lebensbalken. Mini-Bosse haben einen bildschirmbreiten Lebensbalken und eigene Angriffe; der erste in Swarm hat große Flächenangriffe und ein Passiv, das in seiner Nähe auslöst. Genaue Spawnzeiten und Gegnerlisten pro Map veröffentlicht keine Quelle.
 
+**Gegnerwerte:** Swarm veröffentlicht weder Leben noch Schaden oder Tempo einzelner Gegner. Die Startwerte werden aus dem Waffenschaden abgeleitet (wie viele Treffer ein Gegner aushält) und im Prototyp festgelegt.
+
+**Kollision:** Gegner schieben sich gegenseitig weich auseinander und blockieren Spieler leicht. Dashes gehen durch Gegner hindurch.
+
 **Gegnerliste pro Level (Entwurf)**
 
 Jedes Level hat 5 normale Gegnertypen (jeder kann als Elite erscheinen) und 2 Mini-Bosse.
@@ -295,6 +306,8 @@ Swarm begrenzt auf etwa 550 aktive Gegner, in Spitzen fast 1000. Wellen sind dat
 
 Mehr Spieler: Zielanzahl ×1 / 1,6 / 2,2 / 2,8, gedeckelt bei 1000. Neue Wellen kommen wie in Swarm alle 45 s. Mini-Bosse erscheinen in Swarm regelmäßig, sind auf der Minimap rot markiert und stapeln sich, wenn man sie nicht tötet. Das übernehmen wir: der nächste kommt, egal ob der vorige noch lebt. Die genauen Zeitpunkte bleiben geschätzt.
 
+**Spawns:** Gegner erscheinen in einem Ring um jeden Spieler, knapp außerhalb seiner Sicht, und laufen sofort auf den nächsten Spieler zu. Die Zielanzahl wird laufend aufgefüllt; die 45-s-Wellen ändern nur Mischung und Stufe. Gegner, die weit von allen Spielern entfernt sind, werden recycelt und neu um die Spieler gespawnt.
+
 **EP-Kurve (Startwerte, eigene Annahme)**
 
 Swarm veröffentlicht seine EP-Kurve nicht. Ziel: etwa Level 40 bei 15:00, damit 5 Waffen und 3–4 Passive auf Stufe 5 möglich sind.
@@ -317,6 +330,8 @@ Vier Level in fester Reihenfolge, jedes schaltet das nächste frei. Jedes Level 
 | 4 Wohnzimmer | Sofa-Gebirge, Couchtisch-Plateau, Fernseher als Kulisse | Spielzeugsoldaten-Kolonne (West) und Wasserpistolen-Turm (Ost) | die Kolonne patrouilliert unzerstörbar und kämpft mit; der Turm feuert automatisch | Team kann sich der Kolonne anschließen oder sich aufteilen | verbündete Miss Fortune und automatische Kanone |
 
 Die Pixelflut gehört nur zur zweiten Phase des Endbosses; während des Runs steigt kein Wasser.
+
+**Größe (Startwert):** Ein Level misst etwa 120 × 120 m; der genaue Wert wird per Test festgelegt.
 
 **Gelände (wie Swarm)**
 
@@ -341,9 +356,9 @@ Ein Run dauert 15:00 Spielzeit plus Bosskampf, real etwa 20–25 Minuten, weil L
 | 11:00 | dritter Mini-Boss |
 | 15:00 | Boss erscheint, Wut-Timer 5:00 läuft |
 
-**Level-up:** Das Spiel pausiert, jeder Spieler bekommt bis zu 3 Karten (Waffe oder Passiv) und hat 30 s Zeit. Es geht weiter, wenn alle gewählt haben. Level-Grenze 99, jedes Level-up gibt 10 Gold.
+**Level-up:** Das Spiel pausiert, jeder Spieler bekommt bis zu 3 Karten (Waffe oder Passiv) und hat 30 s Zeit; danach wird zufällig gewählt. Neu-Würfeln gibt es nur über das Meta-Upgrade. Es geht weiter, wenn alle gewählt haben. Level-Grenze 99, jedes Level-up gibt 10 Gold.
 
-**EP:** Besiegte Gegner lassen EP-Kugeln fallen; wer sie im Aufsammelradius einsammelt, gibt allen Mitspielern gleich viel EP.
+**EP:** Besiegte Gegner lassen EP-Kugeln fallen; wer sie im Aufsammelradius einsammelt, gibt allen Mitspielern gleich viel EP. Der EP-Bedarf pro Level steigt mit der Spielerzahl, damit ein Team nicht schneller levelt als ein Solo-Spieler.
 
 **Bonus-Karten** (Swarm: Access Cards): Drop von Elites und Mini-Bossen. Aufheben gibt jedem Spieler eine Gratis-Wahl mit 1 Angebot, das eine Evolution sein kann. Ist nichts mehr zu verbessern: 25 % Leben oder 25 Gold.
 
@@ -376,7 +391,7 @@ Waffen setzen Zustände. Trifft der Zustand eines Spielers auf den eines anderen
 - Wiederbeleben wie Swarm: 10 s im Kreis stehen, danach 4 s unverwundbar und 50 % Leben
 - Neu: Wer am Boden liegt, spielt als **Aufziehschlüssel-Geist** weiter: er kann EP-Kugeln einsammeln, Gegner markieren und Kisten antippen, macht aber keinen Schaden
 - Ohne Wiederbelebung: Respawn nach 15 s + 9 s pro Tod, maximal 60 s (wie Swarm)
-- Sind alle am Boden, ist der Run verloren
+- Sind alle am Boden, ist der Run verloren, auch wenn Respawn-Timer laufen; solo endet der Run also beim ersten Tod
 
 **4. Geschenke beim Level-up**
 
@@ -399,11 +414,13 @@ Waffen setzen Zustände. Trifft der Zustand eines Spielers auf den eines anderen
 - Ping-Rad: „Hierher“, „Gefahr“, „Brauche Hilfe“, „Kombo hier“, „Megastruktur“
 - Level-up-Bildschirm zeigt, welche Evolution jedem Mitspieler noch fehlt
 
-**Skalierung:** Gegneranzahl und Angriffe steigen mit der Spielerzahl (wie Swarm). Gold teilt sich das Team. Solo-Spieler bekommen für Koop-Inhalte eine Ersatzlösung (KI-Partner bei Koop-Waffen, einzelner Schalter bei Megastrukturen mit längerer Ladezeit).
+**Skalierung:** Gegneranzahl und Angriffe steigen mit der Spielerzahl (wie Swarm). Gold wird nicht geteilt: Aufgesammeltes Gold bekommt nur der Spieler, der es einsammelt. Solo-Spieler bekommen für Koop-Inhalte eine Ersatzlösung (KI-Partner bei Koop-Waffen, einzelner Schalter bei Megastrukturen mit längerer Ladezeit).
 
 ## Meta-Progression
 
 Gold bleibt nach jedem Run, egal ob Sieg oder Niederlage, und wird im Hauptmenü für dauerhafte Upgrades ausgegeben. Quellen: Level-ups, Kisten, Elites, Mini-Bosse, Glitch-Portale, Ziele.
+
+Im Koop gelten Meta-Upgrades nur für den Spieler, dem sie gehören.
 
 | Upgrade | Bonus pro Stufe | Max. Stufen |
 | --- | --- | --- |
@@ -420,7 +437,7 @@ Gold bleibt nach jedem Run, egal ob Sieg oder Niederlage, und wird im Hauptmenü
 | EP | +5 % | 5 |
 | Projektile | +1 | 2 |
 | Gold-Multiplikator | +15 % | 3 |
-| Spielkisten-Ladung (neu) | +10 % schneller | 3 |
+| Neu-Würfeln beim Level-up (neu) | +1 pro Run | 2 |
 
 **Aufziehkraft** (Swarm: Anima Power): nach allen Upgrades kaufbar, 3000 Gold pro Stufe, bis Stufe 100. Jede Stufe: +1 Abklingtempo, +1 % Schaden, +1 % Tempo, +1 % Aufsammelradius.
 
@@ -439,7 +456,7 @@ Drei Schwierigkeiten wie in Swarm, freigeschaltet in Reihenfolge.
 
 **Weitere Startwerte**
 
-- Level-up-Bildschirm: 3 Karten, 30 s Zeitlimit
+- Level-up-Bildschirm: 3 Karten, 30 s Zeitlimit, danach Zufallswahl
 - Waffen: 5 Plätze, Stufe 1–5; Passive: 3 Plätze (bis 6), Stufe 1–5
 - Boss: kommt bei 15:00, Wut nach 5:00 (+20 % Schaden für 30 s), danach Team-Nova
 - Wiederbeleben: 10 s, danach 4 s unverwundbar, 50 % Leben
@@ -455,7 +472,7 @@ Unity 6 mit URP, Koop von Anfang an mitgedacht, Inhalte komplett datengetrieben.
 
 **Kernentscheidungen**
 
-- **Netzwerk:** Netcode for GameObjects 2 mit dem Multiplayer-Services-Paket (Sessions: Lobby und Relay in einer API). Lobby-System von Anfang an: Session erstellen, per Code oder aus einer Liste beitreten, Figur wählen, Bereit-Status. Host ist autoritativ, kein eigener Server. Steam (Freunde einladen) kommt später als zweiter Weg in dieselbe Lobby. Kein lokaler Koop.
+- **Netzwerk:** Netcode for GameObjects 2 mit dem Multiplayer-Services-Paket (Sessions: Lobby und Relay in einer API). Lobby-System von Anfang an: Session erstellen, per Code oder aus einer Liste beitreten, Figur wählen, Bereit-Status. Host ist autoritativ, kein eigener Server. Steam (Freunde einladen) kommt später als zweiter Weg in dieselbe Lobby. Kein lokaler Koop. Das Spiel ist immer online: Auch Solo läuft als Session mit einem Spieler, einen Offline-Modus gibt es nicht. Fällt der Host aus, pausiert das Spiel; kommt er nicht innerhalb eines Zeitfensters zurück, ist der Run verloren.
 - **Gegner-Horde:** keine GameObjects pro Gegner. Der Host simuliert alle Gegner in Arrays mit Jobs und Burst; Clients bekommen kompakte Snapshots (ID, Position, HP-Stufe) mehrmals pro Sekunde und interpolieren. Ziel wie Swarm: etwa 550 aktive Gegner, Spitzen bis 1000 abfangen, 60 FPS.
 - **Rendering der Horde:** GPU-Instancing (Graphics.RenderMeshInstanced) mit Vertex-Animation-Texturen statt Animator.
 - **Projektile:** ebenfalls in Arrays; nur Spieler-Eingaben, Level-up-Wahlen und Ereignisse laufen über RPCs.
@@ -485,7 +502,7 @@ toypocalypse/
         Player/        Bewegung, Stats, Fähigkeiten
         Weapons/       Waffenlogik, Evolutionen
         Enemies/       Horde-Simulation (Jobs/Burst), Spawner
-        Coop/          Kombos, Spielkiste, Geist-Modus, Pings
+        Coop/          Kombos, Geist-Modus, Pings
         Net/           Netcode, Lobby, Snapshots
         UI/            HUD, Level-up, Menüs
         Meta/          Gold, Upgrades, Ziele, Speicherstand
@@ -559,19 +576,28 @@ Erst das Spielgefühl solo, dann sofort Netzwerk, damit Koop nicht nachträglich
 2. **M1 Solo-Prototyp:** Bewegung, Kamera, 1 Figur (Rivet), 2 Waffen, normale Gegner mit Horde-Simulation, EP, Level-up mit 3 Karten, Graubox-Kinderzimmer, Designer-Cheat-Menü
 3. **M2 Netzwerk-Prototyp:** Lobby-System (erstellen, Code, Liste, Figurenwahl, Bereit), 2–4 Spieler, gemeinsame EP, synchronisierte Horde, Client-Vorhersage für Bewegung, Wiederbeleben und Geist-Modus
 4. **M3 Vertical Slice Kinderzimmer:** 2 Figuren, 8 Waffen mit Evolutionen, 6 Passive, Elites, Mini-Boss, Boss „Wurm.exe“, Spieluhr, erste Kombos, Meta-Upgrades
-5. **M4 Koop-Ausbau:** alle Kombos, Spielkiste, Geschenke, Koop-Waffen, Glitch-Portale, Glitch-Truhen
+5. **M4 Koop-Ausbau:** alle Kombos, Geschenke, Koop-Waffen, Glitch-Portale, Glitch-Truhen
 6. **M5 Inhalt:** alle 4 Level, mindestens 6 deutlich verschiedene Figuren (Rest als Update), 23 Waffen, Ziele, 3 Schwierigkeiten
 7. **M6 Polish & Release:** eigene Art und Audio, Balancing-Pass, Tester über itch.io, Release auf itch.io
 
 ## Offene Fragen
 
-- [ ] Repo Nicksgeschaft/toypocalypse auf GitHub anlegen
+- [x] Repo Nicksgeschaft/toypocalypse auf GitHub anlegen
 - [ ] Low-Poly-Moodboard und Test-Figur (Rivet) erstellen
 - [ ] Mini-Boss-Zeitpunkte (3:00, 7:00, 11:00) sind geschätzt, das Wiki nennt keine; im Playtest festlegen
 - [ ] Eigene Passiv-, E- und R-Ideen auf das Zahlenbudget der Swarm-Vorbilder abstimmen
 - [ ] Wellen-Kurve und EP-Kurve im Prototyp testen
 - [ ] Musik-Richtung festlegen (später)
 - [ ] Story und Welt: Wem gehört das Kinderzimmer, warum kommen die Glitch-Monster? (später)
+- [ ] Startfiguren: Rivet und Bathy sind Start. Bleibt Knuckle dritte Startfigur, oder bekommt er eine Freischaltung (Vorschlag: Level 1 auf Story beenden)?
+- [ ] EP-Bedarf: Faktor pro Spielerzahl festlegen (Vorschlag ×1 / 1,6 / 2,2 / 2,8 wie bei der Gegneranzahl)
+- [ ] Host-Ausfall: Länge des Zeitfensters festlegen (Vorschlag 60 s); klären, was passiert, wenn ein Mitspieler die Verbindung verliert
+- [ ] Meta-Fortschritt im Koop: Wessen Freischaltungen bestimmen Level und Schwierigkeit der Gruppe? Speicherstand lokal oder in der Cloud?
+- [ ] Englische Namen für Waffen, Passive, Augmente, Gegner und Level festlegen
+- [ ] Waffentabelle um die Stufen 2 bis 4 aus dem Swarm-Wiki ergänzen
+- [ ] Gegnerwerte (Leben, Schaden, Tempo, Angriffsintervall) aus dem Waffenschaden ableiten
+- [ ] Controller-Taste für Auto-Laufen festlegen
+- [ ] Kombo-Dauern und KI-Partner für Solo festlegen (später)
 
 ## Quellen
 

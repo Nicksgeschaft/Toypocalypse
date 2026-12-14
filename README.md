@@ -34,6 +34,6 @@ docs/        Design-Notizen
 - [ ] M1 Solo-Prototyp: Bewegung, 2 Waffen, Horde, EP, Level-up
 - [ ] M2 Netzwerk-Prototyp: Lobby, 2–4 Spieler, Wiederbeleben
 - [ ] M3 Vertical Slice Kinderzimmer
-- [ ] M4 Koop-Ausbau: Kombos, Spielkiste, Koop-Waffen
+- [ ] M4 Koop-Ausbau: Kombos, Geschenke, Koop-Waffen
 - [ ] M5 Inhalt: 4 Level, 8 Figuren, 23 Waffen
 - [ ] M6 Polish und Release auf itch.io
