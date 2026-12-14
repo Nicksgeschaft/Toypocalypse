@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb935e24640e38247b223ff496795602, type: 3}
+  m_Name: BalanceConfig
+  m_EditorClassIdentifier: Toypocalypse.Core::Toypocalypse.Core.BalanceConfig
+  simulationTickRate: 30
+  flowFieldRate: 10
+  snapshotRate: 15
+  localPort: 7777
+  runDuration: 900
+  waveInterval: 45
+  bossEnrageDelay: 300
+  baseMoveSpeed: 3.5
+  basePickupRadius: 1
+  baseCritChance: 0.05
+  baseCritDamage: 2
+  maxArmorReduction: 0.75
+  maxLevel: 99
+  cardsPerLevelUp: 3
+  levelUpChoiceTime: 30
+  goldPerLevelUp: 10
+  weaponSlots: 5
+  startPassiveSlots: 3
+  maxPassiveSlots: 6
+  ability1UnlockLevel: 3
+  ultimateUnlockLevel: 6
+  xpCurveA: 10
+  xpCurveB: 6
+  xpCurveC: 0.15
+  playerCountFactors:
+  - 1
+  - 1.6
+  - 2.2
+  - 2.8
+  maxActiveEnemies: 1000
+  tierHealthMultiplier: 1.6
+  tierDamageMultiplier: 1.25
+  tierSpeedBonus: 0.05
+  eliteHealthMultiplier: 20
+  eliteDamageMultiplier: 2
+  normalXpByTier: 010000000200000003000000
+  eliteXp: 25
+  miniBossXp: 150
+  reviveTime: 10
+  reviveInvulnerability: 4
+  reviveHealthFraction: 0.5
+  respawnBase: 15
+  respawnPerDeath: 9
+  respawnMax: 60
+  hostReconnectWindow: 60
+  clientReconnectWindow: 120

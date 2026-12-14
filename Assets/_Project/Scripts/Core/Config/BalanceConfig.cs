@@ -1,0 +1,181 @@
+using System;
+using UnityEngine;
+
+namespace Toypocalypse.Core
+{
+    /// <summary>
+    /// Global balancing and simulation values. Defaults are the start values from the GDD;
+    /// tune them in the asset, never in code.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Toypocalypse/Config/Balance Config", fileName = "BalanceConfig")]
+    public sealed class BalanceConfig : ScriptableObject
+    {
+        [Header("Simulation rates (Hz)")]
+        [SerializeField, Min(1)] private int simulationTickRate = 30;
+        [SerializeField, Min(1)] private int flowFieldRate = 10;
+        [SerializeField, Min(1)] private int snapshotRate = 15;
+
+        [Header("Network")]
+        [SerializeField] private ushort localPort = 7777;
+
+        [Header("Run")]
+        [SerializeField, Min(1f), Tooltip("Seconds until the boss appears (15:00).")]
+        private float runDuration = 900f;
+        [SerializeField, Min(1f), Tooltip("Seconds between waves.")]
+        private float waveInterval = 45f;
+        [SerializeField, Min(1f), Tooltip("Seconds after the boss appears until it enrages.")]
+        private float bossEnrageDelay = 300f;
+
+        [Header("Player base stats (runtime units)")]
+        [SerializeField] private float baseMoveSpeed = 3.5f;
+        [SerializeField] private float basePickupRadius = 1f;
+        [SerializeField, Range(0f, 1f)] private float baseCritChance = 0.05f;
+        [SerializeField] private float baseCritDamage = 2f;
+        [SerializeField, Range(0f, 1f), Tooltip("Maximum damage reduction from armor.")]
+        private float maxArmorReduction = 0.75f;
+
+        [Header("Level-up")]
+        [SerializeField, Min(1)] private int maxLevel = 99;
+        [SerializeField, Min(1)] private int cardsPerLevelUp = 3;
+        [SerializeField, Min(1f)] private float levelUpChoiceTime = 30f;
+        [SerializeField, Min(0)] private int goldPerLevelUp = 10;
+        [SerializeField, Min(1)] private int weaponSlots = 5;
+        [SerializeField, Min(1)] private int startPassiveSlots = 3;
+        [SerializeField, Min(1)] private int maxPassiveSlots = 6;
+        [SerializeField, Min(1)] private int ability1UnlockLevel = 3;
+        [SerializeField, Min(1)] private int ultimateUnlockLevel = 6;
+
+        [Header("Experience curve: a + b(L-1) + c(L-1)^2")]
+        [SerializeField] private float xpCurveA = 10f;
+        [SerializeField] private float xpCurveB = 6f;
+        [SerializeField] private float xpCurveC = 0.15f;
+
+        [Header("Scaling by player count (index 0 = 1 player)")]
+        [SerializeField, Tooltip("Multiplies target enemy count and the XP needed per level.")]
+        private float[] playerCountFactors = { 1f, 1.6f, 2.2f, 2.8f };
+        [SerializeField, Min(1)] private int maxActiveEnemies = 1000;
+
+        [Header("Enemy tiers and elites")]
+        [SerializeField] private float tierHealthMultiplier = 1.6f;
+        [SerializeField] private float tierDamageMultiplier = 1.25f;
+        [SerializeField] private float tierSpeedBonus = 0.05f;
+        [SerializeField] private float eliteHealthMultiplier = 20f;
+        [SerializeField] private float eliteDamageMultiplier = 2f;
+
+        [Header("Experience orbs")]
+        [SerializeField, Tooltip("XP of a normal enemy per tier (index = tier).")]
+        private int[] normalXpByTier = { 1, 2, 3 };
+        [SerializeField] private int eliteXp = 25;
+        [SerializeField] private int miniBossXp = 150;
+
+        [Header("Death and revive")]
+        [SerializeField] private float reviveTime = 10f;
+        [SerializeField] private float reviveInvulnerability = 4f;
+        [SerializeField, Range(0f, 1f)] private float reviveHealthFraction = 0.5f;
+        [SerializeField] private float respawnBase = 15f;
+        [SerializeField] private float respawnPerDeath = 9f;
+        [SerializeField] private float respawnMax = 60f;
+        [SerializeField, Tooltip("Seconds the host may be gone before the run is lost.")]
+        private float hostReconnectWindow = 60f;
+        [SerializeField, Tooltip("Seconds a disconnected client keeps its character.")]
+        private float clientReconnectWindow = 120f;
+
+        public int SimulationTickRate => simulationTickRate;
+        public int FlowFieldRate => flowFieldRate;
+        public int SnapshotRate => snapshotRate;
+        public ushort LocalPort => localPort;
+
+        public float RunDuration => runDuration;
+        public float WaveInterval => waveInterval;
+        public float BossEnrageDelay => bossEnrageDelay;
+
+        public float MaxArmorReduction => maxArmorReduction;
+
+        public int MaxLevel => maxLevel;
+        public int CardsPerLevelUp => cardsPerLevelUp;
+        public float LevelUpChoiceTime => levelUpChoiceTime;
+        public int GoldPerLevelUp => goldPerLevelUp;
+        public int WeaponSlots => weaponSlots;
+        public int StartPassiveSlots => startPassiveSlots;
+        public int MaxPassiveSlots => maxPassiveSlots;
+        public int Ability1UnlockLevel => ability1UnlockLevel;
+        public int UltimateUnlockLevel => ultimateUnlockLevel;
+
+        public int MaxActiveEnemies => maxActiveEnemies;
+
+        public float TierHealthMultiplier => tierHealthMultiplier;
+        public float TierDamageMultiplier => tierDamageMultiplier;
+        public float TierSpeedBonus => tierSpeedBonus;
+        public float EliteHealthMultiplier => eliteHealthMultiplier;
+        public float EliteDamageMultiplier => eliteDamageMultiplier;
+
+        public int EliteXp => eliteXp;
+        public int MiniBossXp => miniBossXp;
+
+        public float ReviveTime => reviveTime;
+        public float ReviveInvulnerability => reviveInvulnerability;
+        public float ReviveHealthFraction => reviveHealthFraction;
+        public float HostReconnectWindow => hostReconnectWindow;
+        public float ClientReconnectWindow => clientReconnectWindow;
+
+        /// <summary>
+        /// Base stats every character shares; character definitions add max health and armor.
+        /// Multipliers start at 1, flat extras at 0 (GDD stat table).
+        /// </summary>
+        public StatValues CreateBaseStats(float maxHealth, float armor)
+        {
+            return new StatValues
+            {
+                MoveSpeed = baseMoveSpeed,
+                PickupRadius = basePickupRadius,
+                CritChance = baseCritChance,
+                CritDamage = baseCritDamage,
+                MaxHealth = maxHealth,
+                Armor = armor,
+                HealthRegen = 0f,
+                Damage = 1f,
+                Haste = 0f,
+                ProjectileCount = 0f,
+                AreaSize = 1f,
+                Duration = 1f,
+                XpGain = 1f,
+                GoldGain = 1f,
+            };
+        }
+
+        /// <summary>Scaling factor for 1–4 players (enemy count and XP per level).</summary>
+        public float PlayerCountFactor(int playerCount)
+        {
+            if (playerCountFactors == null || playerCountFactors.Length == 0)
+            {
+                return 1f;
+            }
+
+            int index = Mathf.Clamp(playerCount, 1, playerCountFactors.Length) - 1;
+            return playerCountFactors[index];
+        }
+
+        /// <summary>XP needed to go from <paramref name="level"/> to the next level, scaled by player count.</summary>
+        public float XpToNextLevel(int level, int playerCount)
+        {
+            float l = Math.Max(0, level - 1);
+            float xp = xpCurveA + xpCurveB * l + xpCurveC * l * l;
+            return xp * PlayerCountFactor(playerCount);
+        }
+
+        public int NormalXpForTier(int tier)
+        {
+            if (normalXpByTier == null || normalXpByTier.Length == 0)
+            {
+                return 1;
+            }
+
+            return normalXpByTier[Mathf.Clamp(tier, 0, normalXpByTier.Length - 1)];
+        }
+
+        public float RespawnTime(int deathCount)
+        {
+            return Mathf.Min(respawnBase + respawnPerDeath * Math.Max(0, deathCount - 1), respawnMax);
+        }
+    }
+}

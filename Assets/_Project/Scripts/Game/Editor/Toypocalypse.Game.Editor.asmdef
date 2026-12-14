@@ -1,0 +1,22 @@
+{
+    "name": "Toypocalypse.Game.Editor",
+    "rootNamespace": "Toypocalypse.Game.Editor",
+    "references": [
+        "Toypocalypse.Core",
+        "Toypocalypse.Core.Editor",
+        "Toypocalypse.Net",
+        "Toypocalypse.Game",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

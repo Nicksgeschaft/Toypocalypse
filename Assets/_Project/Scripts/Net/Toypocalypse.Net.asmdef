@@ -1,0 +1,19 @@
+{
+    "name": "Toypocalypse.Net",
+    "rootNamespace": "Toypocalypse.Net",
+    "references": [
+        "Toypocalypse.Core",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

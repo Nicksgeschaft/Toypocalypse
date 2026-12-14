@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7673b3b33b71a93419822c67d789ce10, type: 3}
+  m_Name: ContentDatabase
+  m_EditorClassIdentifier: Toypocalypse.Core::Toypocalypse.Core.ContentDatabase
+  definitions:
+  - {fileID: 11400000, guid: f8a224c2464d36943a8bd9cde0908a5c, type: 2}
+  - {fileID: 11400000, guid: 6e9f43003d905b74581361f35c7e35c3, type: 2}
+  - {fileID: 11400000, guid: 412b557d86f18dc459c4c30349a453f3, type: 2}

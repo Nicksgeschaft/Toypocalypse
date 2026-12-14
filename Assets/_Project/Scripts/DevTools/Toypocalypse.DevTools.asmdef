@@ -1,0 +1,24 @@
+{
+    "name": "Toypocalypse.DevTools",
+    "rootNamespace": "Toypocalypse.DevTools",
+    "references": [
+        "Toypocalypse.Core",
+        "Toypocalypse.Net",
+        "Toypocalypse.Enemies",
+        "Toypocalypse.Weapons",
+        "Toypocalypse.Player",
+        "Toypocalypse.Game",
+        "Toypocalypse.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || DEVELOPMENT_BUILD"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

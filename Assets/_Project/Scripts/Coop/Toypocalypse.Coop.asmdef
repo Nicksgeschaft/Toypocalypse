@@ -1,0 +1,23 @@
+{
+    "name": "Toypocalypse.Coop",
+    "rootNamespace": "Toypocalypse.Coop",
+    "references": [
+        "Toypocalypse.Core",
+        "Toypocalypse.Net",
+        "Toypocalypse.Enemies",
+        "Toypocalypse.Weapons",
+        "Toypocalypse.Player",
+        "Unity.Mathematics",
+        "Unity.Collections",
+        "Unity.Netcode.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

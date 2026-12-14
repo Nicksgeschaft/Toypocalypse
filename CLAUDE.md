@@ -59,10 +59,14 @@ Assets/_Project/
     Net/       Netcode, Lobby, Snapshots
     UI/        HUD, Level-up, Menüs
     Meta/      Gold, Upgrades, Ziele, Speicherstand
+    Game/      Composition Root, Boot, Run-Ablauf, Setup-Tool
+    DevTools/  Cheat-Menü, Debug-Overlays (nur Editor/Development)
   Data/      ScriptableObjects
+  Input/     Input-Actions-Asset
+  Settings/  URP- und Render-Einstellungen
   Art/       eigene Modelle, Texturen, VFX
   Audio/
-docs/        GDD
+docs/        GDD, Architektur.md (Architektur und Meilenstein-Pläne)
 ```
 
 Eigener Code und eigene Assets liegen nur unter `Assets/_Project`. Modelle, Texturen und Audio laufen über Git LFS.

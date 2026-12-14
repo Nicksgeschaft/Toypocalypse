@@ -1,0 +1,23 @@
+{
+    "name": "Toypocalypse.Player",
+    "rootNamespace": "Toypocalypse.Player",
+    "references": [
+        "Toypocalypse.Core",
+        "Toypocalypse.Net",
+        "Toypocalypse.Enemies",
+        "Toypocalypse.Weapons",
+        "Unity.Mathematics",
+        "Unity.Collections",
+        "Unity.InputSystem",
+        "Unity.Netcode.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

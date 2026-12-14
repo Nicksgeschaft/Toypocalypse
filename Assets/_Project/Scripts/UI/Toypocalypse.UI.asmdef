@@ -1,0 +1,19 @@
+{
+    "name": "Toypocalypse.UI",
+    "rootNamespace": "Toypocalypse.UI",
+    "references": [
+        "Toypocalypse.Core",
+        "Toypocalypse.Weapons",
+        "Toypocalypse.Player",
+        "Toypocalypse.Meta"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
