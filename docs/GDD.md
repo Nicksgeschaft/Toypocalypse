@@ -1,4 +1,4 @@
-# TOYBREAK – Game Design (Kurzfassung)
+# Toypocalypse – Game Design (Kurzfassung)
 
 Volles Dokument: https://claude.ai/artifact/DLfBvo1JBkKYBJvBs1vV9p
 

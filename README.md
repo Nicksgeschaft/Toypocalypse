@@ -1,7 +1,8 @@
-# TOYBREAK (Arbeitstitel)
+# Toypocalypse
 
 Koop-Bullet-Heaven für 1–4 Spieler in Unity 6 (URP).
 Spielzeuge verteidigen das Kinderzimmer gegen Glitch-Monster aus Videospielen.
+Figuren-Entwürfe: Rivet, Knuckle, Bathy, Clatterjaw, Jack Zero, Crash, Maribel, Gale.
 Gameplay nach dem Vorbild von LoL Swarm, mit eigenem Setting, eigenen Assets und mehr Koop.
 
 ## Design
