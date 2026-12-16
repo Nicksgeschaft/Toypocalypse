@@ -40,6 +40,10 @@ namespace Toypocalypse.Enemies
         [SerializeField] private Mesh mesh;
         [SerializeField, Tooltip("Must have GPU instancing enabled.")] private Material material;
         [SerializeField, Min(0.01f)] private float visualScale = 1f;
+        [SerializeField, Tooltip("Spawned when the enemy dies (stuffing, confetti ...).")]
+        private EffectDefinition deathEffect;
+        [SerializeField, Tooltip("Tint the death effect takes on (by its tint strength); usually the body color.")]
+        private Color effectColor = Color.white;
 
         public EnemyRole Role => role;
         public float Health => health;
@@ -53,6 +57,8 @@ namespace Toypocalypse.Enemies
         public Mesh Mesh => mesh;
         public Material Material => material;
         public float VisualScale => visualScale;
+        public EffectDefinition DeathEffect => deathEffect;
+        public Color EffectColor => effectColor;
 
         /// <summary>True for enemies simulated in the horde arrays (normal enemies and their elite variants).</summary>
         public bool IsHordeEnemy => role <= EnemyRole.Ranged;
@@ -69,6 +75,11 @@ namespace Toypocalypse.Enemies
             if (material != null && !material.enableInstancing)
             {
                 errors.Add($"Material '{material.name}' must have GPU instancing enabled.");
+            }
+
+            if (deathEffect != null)
+            {
+                deathEffect.CollectValidationErrors(errors);
             }
 
             if (role == EnemyRole.Ranged && attackRange <= 0f)

@@ -11,13 +11,16 @@ namespace Toypocalypse.Game
 {
     /// <summary>
     /// Composition root of the game. Lives in the Boot scene and survives scene loads: validates the config,
-    /// starts the session (solo is a host session with one player), loads the level for everyone and starts a
-    /// run once the level is loaded. No singletons: other parts get what they need from here.
+    /// signs in, starts the session (solo is a private online session with one slot), loads the level for everyone
+    /// and starts a run once the level is loaded. No singletons: other parts get what they need from here.
     /// </summary>
     [DefaultExecutionOrder(-10000)]
     [DisallowMultipleComponent]
     public sealed class GameBootstrap : MonoBehaviour
     {
+        /// <summary>Start argument for a separate sign-in profile, so several windows on one PC are different players.</summary>
+        private const string ProfileArgument = "-profile";
+
         [SerializeField] private GameConfig config;
 
         private SessionService session;
@@ -47,7 +50,7 @@ namespace Toypocalypse.Game
             CreateEventSystem();
 
             BalanceConfig balance = config.Balance;
-            session = new SessionService(new SessionSettings((uint)balance.SimulationTickRate, balance.LocalPort));
+            session = new SessionService(new SessionSettings((uint)balance.SimulationTickRate, ReadArgument(ProfileArgument)));
             session.NetworkManager.AddNetworkPrefab(config.PlayerPrefab);
         }
 
@@ -58,9 +61,22 @@ namespace Toypocalypse.Game
                 return;
             }
 
-            if (!session.StartLocalHost())
+            // Until the lobby exists (M2 step 2), the game starts straight into a solo run.
+            StartSolo();
+        }
+
+        private async void StartSolo()
+        {
+            var request = new SessionRequest(config.Presentation.SoloSessionName, 1, true);
+            bool started = await session.CreateAsync(request);
+            if (this == null || session == null)
             {
-                Debug.LogError("GameBootstrap: the local host session could not be started.", this);
+                return;
+            }
+
+            if (!started)
+            {
+                Debug.LogError($"GameBootstrap: the solo session could not be started. {session.LastError}", this);
                 return;
             }
 
@@ -119,6 +135,20 @@ namespace Toypocalypse.Game
         private void RequestRestart()
         {
             restartRequested = true;
+        }
+
+        private static string ReadArgument(string name)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == name)
+                {
+                    return args[i + 1];
+                }
+            }
+
+            return string.Empty;
         }
 
         private static LevelSceneContext FindLevelContext(Scene scene)

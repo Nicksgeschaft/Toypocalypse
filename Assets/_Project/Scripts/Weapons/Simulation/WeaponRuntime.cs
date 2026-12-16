@@ -9,10 +9,10 @@ namespace Toypocalypse.Weapons
     /// <summary>A weapon a player owns in this run, with its level and firing state.</summary>
     public sealed class WeaponInstance
     {
-        public WeaponInstance(WeaponDefinition definition, int hitGroup, byte visual)
+        public WeaponInstance(WeaponDefinition definition, int hitGroup, byte visual, int level = 1)
         {
             Definition = definition;
-            Level = 1;
+            Level = level;
             HitGroup = hitGroup;
             Visual = visual;
         }
@@ -55,19 +55,24 @@ namespace Toypocalypse.Weapons
         public StatValues Stats;
     }
 
-    /// <summary>The host-side systems weapons act on.</summary>
+    /// <summary>The host-side systems weapons and abilities act on.</summary>
     public sealed class WeaponWorld
     {
-        public WeaponWorld(HordeSimulation horde, ProjectileSystem projectiles, OrbitSystem orbits)
+        public WeaponWorld(HordeSimulation horde, ProjectileSystem projectiles, OrbitSystem orbits, BlastSystem blasts)
         {
             Horde = horde;
             Projectiles = projectiles;
             Orbits = orbits;
+            Blasts = blasts;
         }
 
         public HordeSimulation Horde { get; }
         public ProjectileSystem Projectiles { get; }
         public OrbitSystem Orbits { get; }
+        public BlastSystem Blasts { get; }
+
+        /// <summary>Where weapons report shots for the presentation (muzzle flashes). May be null.</summary>
+        public CombatEventStream Events { get; set; }
         public float RunTime { get; set; }
         public float DeltaTime { get; set; }
     }
@@ -115,24 +120,36 @@ namespace Toypocalypse.Weapons
         }
     }
 
-    /// <summary>Maps weapon definitions to a small visual index used by the instanced renderers.</summary>
+    /// <summary>
+    /// Maps weapons and abilities to a small visual index used by the instanced renderers and the combat events.
+    /// Indices are handed out in order of first use and never change during a run.
+    /// </summary>
     public sealed class WeaponVisuals
     {
-        private readonly List<WeaponDefinition> definitions = new List<WeaponDefinition>();
-        private readonly Dictionary<WeaponDefinition, byte> lookup = new Dictionary<WeaponDefinition, byte>();
+        /// <summary>Most different looks one run can show; CombatSource.None (255) stays free.</summary>
+        public const int MaxLooks = 255;
 
-        public IReadOnlyList<WeaponDefinition> Definitions => definitions;
+        private readonly List<IProjectileLook> looks = new List<IProjectileLook>();
+        private readonly Dictionary<IProjectileLook, byte> lookup = new Dictionary<IProjectileLook, byte>();
 
-        public byte IndexOf(WeaponDefinition definition)
+        public IReadOnlyList<IProjectileLook> Looks => looks;
+
+        public byte IndexOf(IProjectileLook look)
         {
-            if (lookup.TryGetValue(definition, out byte index))
+            if (lookup.TryGetValue(look, out byte index))
             {
                 return index;
             }
 
-            index = (byte)definitions.Count;
-            definitions.Add(definition);
-            lookup.Add(definition, index);
+            if (looks.Count >= MaxLooks)
+            {
+                Debug.LogError($"WeaponVisuals: more than {MaxLooks} looks; '{look.LookName}' shares the last one.");
+                return (byte)(MaxLooks - 1);
+            }
+
+            index = (byte)looks.Count;
+            looks.Add(look);
+            lookup.Add(look, index);
             return index;
         }
     }
@@ -215,6 +232,36 @@ namespace Toypocalypse.Weapons
 
             var instance = new WeaponInstance(definition, hitGroup, visuals.IndexOf(definition));
             weapons.Add(instance);
+            return instance;
+        }
+
+        /// <summary>True when the weapon is at its last level, has an evolution and its evolution passive is owned.</summary>
+        public bool CanEvolve(WeaponInstance weapon)
+        {
+            WeaponDefinition definition = weapon.Definition;
+            return !definition.IsEvolution && definition.Evolution != null && definition.EvolutionPassive != null
+                && weapon.Level >= definition.LevelCount && Find(definition.EvolutionPassive) != null;
+        }
+
+        /// <summary>
+        /// Replaces the weapon at <paramref name="slot"/> with its evolution for good (GDD). The slot, its hit group
+        /// and the running cooldown stay. Returns the new instance; the caller removes the old one's running
+        /// effects first (orbits). Null if the weapon cannot evolve.
+        /// </summary>
+        public WeaponInstance Evolve(int slot)
+        {
+            if (slot < 0 || slot >= weapons.Count || !CanEvolve(weapons[slot]))
+            {
+                return null;
+            }
+
+            WeaponInstance old = weapons[slot];
+            WeaponDefinition evolved = old.Definition.Evolution;
+            var instance = new WeaponInstance(evolved, old.HitGroup, visuals.IndexOf(evolved), evolved.LevelCount)
+            {
+                Cooldown = old.Cooldown,
+            };
+            weapons[slot] = instance;
             return instance;
         }
 

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: enemy.placeholder_brute
   displayName: Glitch Brute
   description: Placeholder enemy until the real cast is designed.
+  icon: {fileID: 0}
   role: 2
   health: 120
   damage: 15
@@ -27,3 +28,5 @@ MonoBehaviour:
   mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
   material: {fileID: 2100000, guid: c88683fef4f14da49b054210f821ef45, type: 2}
   visualScale: 1
+  deathEffect: {fileID: 11400000, guid: 7295301437795b24c9065acdda808429, type: 2}
+  effectColor: {r: 0.45, g: 0.85, b: 0.34999996, a: 1}

@@ -8,7 +8,8 @@ namespace Toypocalypse.Player
 {
     /// <summary>
     /// The networked toy of one player. The owner moves it locally without delay (NetworkTransform with owner
-    /// authority); health, speed and death are written by the host only. Level-up choices travel to the host as RPC.
+    /// authority); health, speed, death and the ability status are written by the host only. Level-up choices and
+    /// ability key presses travel to the host as RPCs.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlayerAvatar : NetworkBehaviour
@@ -26,6 +27,12 @@ namespace Toypocalypse.Player
         public readonly NetworkVariable<float> MoveSpeed = new NetworkVariable<float>(0f);
         public readonly NetworkVariable<bool> IsDead = new NetworkVariable<bool>(false);
         public readonly NetworkVariable<bool> MovementLocked = new NetworkVariable<bool>(false);
+
+        /// <summary>Content id of the toy this player plays (host writes); every machine mounts the matching model.</summary>
+        public readonly NetworkVariable<uint> CharacterId = new NetworkVariable<uint>();
+
+        /// <summary>Cooldowns, charge-up and passive state for the HUD (host writes, everyone reads).</summary>
+        public readonly NetworkVariable<AbilityStatus> Abilities = new NetworkVariable<AbilityStatus>();
 
         /// <summary>Game speed set by the host, 0..1; below 1 while the run speeds back up after a level-up.</summary>
         public readonly NetworkVariable<float> TimeScale = new NetworkVariable<float>(1f);
@@ -46,7 +53,18 @@ namespace Toypocalypse.Player
         /// <summary>Raised on the host when this player picks a level-up card.</summary>
         public event Action<PlayerAvatar, int> LevelUpChoiceReceived;
 
+        /// <summary>Raised on the host when this player presses an ability key, with the aim at the moment of the press.</summary>
+        public event Action<PlayerAvatar, AbilitySlot, Vector2> AbilityRequested;
+
         public float2 PositionXZ => new float2(transform.position.x, transform.position.z);
+
+        /// <summary>Root of the body meshes (for hit flashes and similar presentation).</summary>
+        public Transform VisualRoot => visualRoot;
+
+        /// <summary>
+        /// Tips the visual root over while down. Off for toy models that play their own death animation.
+        /// </summary>
+        public bool TipOverWhenDown { get; set; } = true;
 
         public float Radius => radius;
 
@@ -69,6 +87,15 @@ namespace Toypocalypse.Player
         public void ChooseLevelUpCardRpc(int cardIndex)
         {
             LevelUpChoiceReceived?.Invoke(this, cardIndex);
+        }
+
+        [Rpc(SendTo.Server)]
+        public void UseAbilityRpc(AbilitySlot slot, Vector2 aim)
+        {
+            if (slot == AbilitySlot.Ability1 || slot == AbilitySlot.Ultimate)
+            {
+                AbilityRequested?.Invoke(this, slot, aim);
+            }
         }
 
         private void Update()
@@ -119,6 +146,17 @@ namespace Toypocalypse.Player
             }
 
             UpdateAim(next);
+
+            // The host checks unlock level, cooldown and charges; the client only reports the press and its aim.
+            if (input.Ability1Pressed)
+            {
+                UseAbilityRpc(AbilitySlot.Ability1, AimDirection.Value);
+            }
+
+            if (input.UltimatePressed)
+            {
+                UseAbilityRpc(AbilitySlot.Ultimate, AimDirection.Value);
+            }
         }
 
         private void UpdateAim(float2 position)
@@ -161,7 +199,7 @@ namespace Toypocalypse.Player
         {
             if (visualRoot != null)
             {
-                visualRoot.localRotation = IsDead.Value ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.identity;
+                visualRoot.localRotation = IsDead.Value && TipOverWhenDown ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.identity;
             }
 
             if (aimIndicator != null)

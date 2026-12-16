@@ -283,6 +283,54 @@ namespace Toypocalypse.Game
             horde.DespawnAll();
         }
 
+        /// <summary>Makes the local player's ability 1 and ultimate ready at once.</summary>
+        public void CheatResetCooldowns()
+        {
+            if (localPlayer != null)
+            {
+                abilities.ResetCooldowns(localPlayer.Abilities);
+                SyncAvatar(localPlayer);
+            }
+        }
+
+        /// <summary>
+        /// Evolves every weapon of the local player that meets the GDD conditions (last level and evolution passive
+        /// owned), without the bonus card that offers it in a real run (bonus cards drop from elites, M3).
+        /// Returns how many weapons evolved.
+        /// </summary>
+        public int CheatEvolveWeapons()
+        {
+            if (localPlayer == null)
+            {
+                return 0;
+            }
+
+            Loadout loadout = localPlayer.Loadout;
+            int evolved = 0;
+            for (int slot = 0; slot < loadout.Weapons.Count; slot++)
+            {
+                WeaponInstance weapon = loadout.Weapons[slot];
+                if (!loadout.CanEvolve(weapon))
+                {
+                    continue;
+                }
+
+                // Running effects of the old form (orbiting blades) end; the evolved form starts its own.
+                weapons.Registry.Get(weapon.Definition.Behavior)?.Remove(weapon, world);
+                if (loadout.Evolve(slot) != null)
+                {
+                    evolved++;
+                }
+            }
+
+            if (evolved > 0)
+            {
+                hudState.SlotsVersion++;
+            }
+
+            return evolved;
+        }
+
         public void CheatHealFull()
         {
             if (localPlayer != null && !localPlayer.IsDead)

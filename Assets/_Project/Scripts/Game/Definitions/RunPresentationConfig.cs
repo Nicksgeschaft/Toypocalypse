@@ -29,7 +29,7 @@ namespace Toypocalypse.Game
 
         [Header("Damage numbers")]
         [SerializeField, Min(0)] private int damageNumberPool = 48;
-        [SerializeField, Min(0), Tooltip("At most this many new numbers per tick; crits always show.")] private int damageNumbersPerTick = 6;
+        [SerializeField, Min(0), Tooltip("At most this many new enemy damage numbers per frame; crits always show.")] private int damageNumbersPerTick = 6;
         [SerializeField] private Color damageColor = new Color(1f, 1f, 1f);
         [SerializeField] private Color critColor = new Color(1f, 0.8f, 0.2f);
         [SerializeField, Min(1f)] private float damageFontSize = 18f;
@@ -37,6 +37,51 @@ namespace Toypocalypse.Game
         [SerializeField, Min(0.1f)] private float damageNumberLifetime = 0.7f;
         [SerializeField] private float damageNumberRise = 1.5f;
         [SerializeField, Tooltip("Height above the enemy in meters.")] private float damageNumberHeight = 1.2f;
+        [SerializeField, Tooltip("Color of damage the local player takes.")] private Color hurtNumberColor = new Color(1f, 0.3f, 0.25f);
+        [SerializeField, Min(1f)] private float hurtFontSize = 24f;
+        [SerializeField, Min(0.01f), Tooltip("Damage taken within this many seconds shows as one number.")]
+        private float hurtNumberInterval = 0.25f;
+
+        [Header("Combat effects")]
+        [SerializeField, Min(64), Tooltip("Most effect particles alive at once (all effects together).")]
+        private int effectCapacity = 4096;
+        [SerializeField, Range(0f, 1f), Tooltip("Opacity of teammates' weapon effects (GDD readability rule: 40 %).")]
+        private float teammateEffectAlpha = 0.4f;
+        [SerializeField, Min(0f), Tooltip("Extra death effect particles per enemy tier (0.5 = +50 % per tier).")]
+        private float deathEffectTierBonus = 0.5f;
+        [SerializeField, Min(0), Tooltip("Impact effects started per frame at most; further hits still flash, they only spawn no sparks.")]
+        private int impactEffectsPerFrame = 24;
+        [SerializeField, Tooltip("Camera post-processing; bloom makes HDR colors above 1 glow (nails, crits, orbs).")]
+        private bool postProcessing = true;
+
+        [Header("Enemy death pop")]
+        [SerializeField, Min(0.01f), Tooltip("Seconds a dying enemy stays visible while it pops.")]
+        private float deathPopDuration = 0.16f;
+        [SerializeField, Min(1f), Tooltip("Largest size during the pop, relative to the living enemy.")]
+        private float deathPopScale = 1.35f;
+        [SerializeField, Min(0f), Tooltip("m/s a popping enemy drifts in the direction of the killing hit.")]
+        private float deathPopDrift = 2.5f;
+        [SerializeField, Min(16), Tooltip("Most enemies popping at once; older pops are replaced.")]
+        private int deathPopCapacity = 512;
+
+        [Header("Player hit feedback")]
+        [SerializeField] private Color hurtFlashColor = new Color(1f, 0.15f, 0.1f);
+        [SerializeField, Range(0f, 1f)] private float hurtFlashStrength = 0.85f;
+        [SerializeField, Min(0.01f), Tooltip("Seconds the red flash takes to fade.")] private float hurtFlashDuration = 0.2f;
+        [SerializeField, Range(0f, 1f), Tooltip("Health share below which the screen edge pulses red.")]
+        private float dangerThreshold = 0.3f;
+        [SerializeField] private Color dangerColor = new Color(0.9f, 0.05f, 0.05f, 0.6f);
+        [SerializeField, Min(0f), Tooltip("Pulses per second of the red screen edge.")] private float dangerPulseRate = 1.6f;
+
+        [Header("Camera shake (own damage only)")]
+        [SerializeField, Min(0f), Tooltip("Trauma per share of max health lost: 0.1 of max health x 4 = 0.4 trauma.")]
+        private float shakePerHealthLost = 4f;
+        [SerializeField, Range(0f, 1f), Tooltip("Trauma of even the smallest hit, so every hit registers.")]
+        private float shakeMinimum = 0.12f;
+        [SerializeField, Min(0f), Tooltip("Meters of camera offset at full trauma (offset grows with trauma squared).")]
+        private float shakeMaxOffset = 0.22f;
+        [SerializeField, Min(0f), Tooltip("Trauma lost per second.")] private float shakeDecay = 2.5f;
+        [SerializeField, Min(0f), Tooltip("Noise speed of the shake.")] private float shakeFrequency = 22f;
 
         public Mesh OrbMesh => orbMesh;
         public Material OrbMaterial => orbMaterial;
@@ -59,6 +104,33 @@ namespace Toypocalypse.Game
         public float DamageNumberLifetime => damageNumberLifetime;
         public float DamageNumberRise => damageNumberRise;
         public float DamageNumberHeight => damageNumberHeight;
+        public Color HurtNumberColor => hurtNumberColor;
+        public float HurtFontSize => hurtFontSize;
+        public float HurtNumberInterval => hurtNumberInterval;
+        public int EffectCapacity => effectCapacity;
+        public float TeammateEffectAlpha => teammateEffectAlpha;
+        public float DeathEffectTierBonus => deathEffectTierBonus;
+        public int ImpactEffectsPerFrame => impactEffectsPerFrame;
+        public bool PostProcessing => postProcessing;
+        public float DeathPopDuration => deathPopDuration;
+        public float DeathPopScale => deathPopScale;
+        public float DeathPopDrift => deathPopDrift;
+        public int DeathPopCapacity => deathPopCapacity;
+        public Color HurtFlashColor => hurtFlashColor;
+        public float HurtFlashStrength => hurtFlashStrength;
+        public float HurtFlashDuration => hurtFlashDuration;
+        public float DangerThreshold => dangerThreshold;
+        public Color DangerColor => dangerColor;
+        public float DangerPulseRate => dangerPulseRate;
+        public float ShakePerHealthLost => shakePerHealthLost;
+        public float ShakeMinimum => shakeMinimum;
+        public float ShakeMaxOffset => shakeMaxOffset;
+        public float ShakeDecay => shakeDecay;
+        public float ShakeFrequency => shakeFrequency;
+
+        [Header("Session")]
+        [SerializeField, Tooltip("Name of the private session a solo run plays in (the lobby service needs one).")]
+        private string soloSessionName = "Solo run";
 
         [Header("HUD texts")]
         [SerializeField, Tooltip("Rows of the stats overlay (Tab), in this order.")]
@@ -90,6 +162,7 @@ namespace Toypocalypse.Game
         public string EvolutionBlockedFormat => evolutionBlockedFormat;
         public string UnlocksAtLevelFormat => unlocksAtLevelFormat;
         public string NotAvailableText => notAvailableText;
+        public string SoloSessionName => soloSessionName;
         public float NameplateHeight => nameplateHeight;
 
         private static StatLabel[] DefaultStatLabels()

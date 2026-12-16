@@ -10,6 +10,7 @@ using Unity.Mathematics;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
 using Debug = UnityEngine.Debug;
 
@@ -44,6 +45,11 @@ namespace Toypocalypse.Game
         public int Projectiles;
         public int Orbs;
         public int DrawnEnemies;
+
+        /// <summary>Living effect particles, their main-thread cost and spawns dropped over budget (whole run).</summary>
+        public int EffectParticles;
+        public float EffectMs;
+        public int EffectsDropped;
     }
 
     /// <summary>
@@ -79,6 +85,8 @@ namespace Toypocalypse.Game
         private EnemySpawner spawner;
         private ProjectileSystem projectiles;
         private OrbitSystem orbits;
+        private BlastSystem blasts;
+        private AbilitySystem abilities;
         private WeaponWorld world;
         private WeaponSystem weapons;
         private WeaponVisuals visuals;
@@ -89,6 +97,11 @@ namespace Toypocalypse.Game
         private HordeRenderer hordeRenderer;
         private WeaponRenderer weaponRenderer;
         private XpOrbRenderer orbRenderer;
+        private CombatEventStream events;
+        private CombatFeedback feedback;
+        private CameraRig cameraRig;
+        private float frameWorldDelta;
+        private Bounds effectBounds;
 
         private PlayerRunState localPlayer;
         private PlayerInputReader input;
@@ -101,6 +114,7 @@ namespace Toypocalypse.Game
         private LevelUpView levelUpView;
         private ResultView resultView;
         private DamageNumberView damageNumbers;
+        private DangerEdgeView dangerEdge;
         private InputAction[] cardActions;
         private InputAction submitAction;
 
@@ -132,6 +146,9 @@ namespace Toypocalypse.Game
         /// <summary>What the HUD shows this frame. Read-only for dev tools and tests.</summary>
         public HudState HudState => hudState;
         public LevelSceneContext SceneContext => sceneContext;
+
+        /// <summary>Combat presentation (effects, hit flashes); read-only for dev tools and tests.</summary>
+        public CombatFeedback Feedback => feedback;
         public GameConfig Config => config;
         public PlayerRunState LocalPlayer => localPlayer;
 
@@ -204,7 +221,16 @@ namespace Toypocalypse.Game
             spawner = new EnemySpawner(horde, level.WaveTable, area, balance, config.StartDifficulty, runSeed);
             projectiles = new ProjectileSystem(balance.ProjectileCapacity);
             orbits = new OrbitSystem(balance.MaxPlayers * balance.WeaponSlots);
-            world = new WeaponWorld(horde, projectiles, orbits);
+            blasts = new BlastSystem();
+            world = new WeaponWorld(horde, projectiles, orbits, blasts);
+            abilities = new AbilitySystem(new AbilitySettings
+            {
+                Ability1UnlockLevel = balance.Ability1UnlockLevel,
+                UltimateUnlockLevel = balance.UltimateUnlockLevel,
+                BuffFadeSteps = balance.AbilityBuffFadeSteps,
+            });
+            events = new CombatEventStream(balance.MaxHitReportsPerTick * 4);
+            world.Events = events;
             weapons = new WeaponSystem(WeaponBehaviorRegistry.CreateDefault());
             visuals = new WeaponVisuals();
             orbs = new XpOrbSystem(balance.XpOrbCapacity, balance.MaxPlayers);
@@ -220,9 +246,16 @@ namespace Toypocalypse.Game
                 new Vector3(grid.Origin.x + size.x * 0.5f, 0f, grid.Origin.y + size.y * 0.5f),
                 new Vector3(size.x, size.x, size.y));
 
-            hordeRenderer = new HordeRenderer(horde, presentation.TierTint);
+            hordeRenderer = new HordeRenderer(horde, presentation.TierTint, new DeathPopSettings
+            {
+                Duration = presentation.DeathPopDuration,
+                Scale = presentation.DeathPopScale,
+                Drift = presentation.DeathPopDrift,
+                Capacity = presentation.DeathPopCapacity,
+            });
             weaponRenderer = new WeaponRenderer(projectiles, orbits, horde, visuals, bounds);
             orbRenderer = new XpOrbRenderer(orbs, presentation.OrbMesh, presentation.OrbMaterial, presentation.OrbColors, presentation.OrbScale, presentation.OrbHeight, bounds);
+            effectBounds = bounds;
         }
 
         private void SpawnPlayers()
@@ -242,20 +275,28 @@ namespace Toypocalypse.Game
 
                 var stats = new StatBlock(character.CreateBaseStats(balance));
                 var loadout = new Loadout(i, balance.WeaponSlots, balance.StartPassiveSlots, visuals);
-                var state = new PlayerRunState(i, avatar, character, stats, loadout);
+                var kit = new PlayerAbilities(character, visuals, SeedUtility.Derive(runSeed, SeedUtility.Streams.Combat, (uint)i));
+                var state = new PlayerRunState(i, avatar, character, stats, loadout, kit);
                 if (character.SignatureWeapon != null)
                 {
                     loadout.AddOrUpgrade(character.SignatureWeapon);
                 }
 
                 avatar.LevelUpChoiceReceived += OnLevelUpChoice;
+                avatar.AbilityRequested += OnAbilityRequested;
                 players.Add(state);
                 SyncAvatar(state);
 
-                if (clientId == network.LocalClientId)
+                bool isLocal = clientId == network.LocalClientId;
+                if (isLocal)
                 {
                     SetUpLocalPlayer(state);
                 }
+
+                // The toy model goes in before the hit flash collects the body's renderers.
+                avatar.CharacterId.Value = character.Id.Value;
+                ToyAnimationDriver body = ToyAnimationDriver.Mount(character.ModelPrefab, avatar);
+                feedback.AddPlayer(i, avatar, isLocal, isLocal ? cameraRig : null, body);
             }
 
             hudState.SlotsVersion++;
@@ -280,6 +321,11 @@ namespace Toypocalypse.Game
             }
 
             rig.Configure(state.Avatar.transform, balance.CameraPitch, balance.CameraViewWidth, balance.CameraFieldOfView, balance.CameraFollowSharpness);
+            cameraRig = rig;
+
+            // Bloom (in the URP volume profile) only works with the camera's post-processing on.
+            viewCamera.allowHDR = true;
+            viewCamera.GetUniversalAdditionalCameraData().renderPostProcessing = presentation.PostProcessing;
         }
 
         private void CreateUi()
@@ -299,15 +345,21 @@ namespace Toypocalypse.Game
             root.style.bottom = 0f;
             root.pickingMode = PickingMode.Ignore;
 
+            // Lowest layer: the red edge must never cover numbers or the HUD.
+            dangerEdge = new DangerEdgeView(root, presentation.DangerColor);
             damageNumbers = new DamageNumberView(root, presentation.DamageNumberPool, new DamageNumberStyle
             {
                 Normal = presentation.DamageColor,
                 Crit = presentation.CritColor,
+                Hurt = presentation.HurtNumberColor,
                 FontSize = presentation.DamageFontSize,
                 CritFontSize = presentation.CritFontSize,
+                HurtFontSize = presentation.HurtFontSize,
                 Lifetime = presentation.DamageNumberLifetime,
                 RiseSpeed = presentation.DamageNumberRise,
             });
+            feedback = new CombatFeedback(presentation, new EffectSystem(presentation.EffectCapacity, effectBounds, runSeed),
+                hordeRenderer, weaponRenderer, projectiles, horde.TypeDefinitions, visuals, damageNumbers, dangerEdge);
             nameplates = new NameplateView(root);
 
             // The HUD lies above the level-up backdrop so the countdown in the timer slot stays readable.
@@ -359,9 +411,11 @@ namespace Toypocalypse.Game
 
             HandleUiInput();
 
+            frameWorldDelta = 0f;
             if (Phase == RunPhase.Running)
             {
-                int steps = clock.Accumulate(Time.deltaTime * UpdateResumeScale());
+                frameWorldDelta = Time.deltaTime * UpdateResumeScale();
+                int steps = clock.Accumulate(frameWorldDelta);
                 for (int s = 0; s < steps && Phase == RunPhase.Running; s++)
                 {
                     tickWatch.Restart();
@@ -419,10 +473,19 @@ namespace Toypocalypse.Game
             bool running = Phase == RunPhase.Running;
             float alpha = running ? clock.Alpha : 1f;
             float renderTime = (float)clock.RunTime + (running ? clock.Alpha * clock.TickDelta : 0f);
-            hordeRenderer.Render(alpha);
-            weaponRenderer.Render(alpha, renderTime);
+            float renderLag = running ? (1f - clock.Alpha) * clock.TickDelta : 0f;
+
+            // Events first, so pops and afterflights start in the same frame the enemy or projectile disappears.
+            feedback.Present(events, frameWorldDelta, Time.unscaledDeltaTime, renderLag, alpha, Time.time);
+            events.Clear();
+
+            hordeRenderer.Render(alpha, frameWorldDelta);
+            weaponRenderer.Render(alpha, renderTime, frameWorldDelta);
             orbRenderer.Render(alpha, Time.time);
             metrics.DrawnEnemies = hordeRenderer.DrawnLastFrame;
+            metrics.EffectParticles = feedback.Effects.ActiveCount;
+            metrics.EffectMs = feedback.Effects.LastCostMs;
+            metrics.EffectsDropped = feedback.Effects.Dropped;
         }
 
         private void Tick()
@@ -450,6 +513,16 @@ namespace Toypocalypse.Game
                     continue;
                 }
 
+                // Abilities first: a buff they start (Fully Wound) already speeds up this tick's weapons.
+                abilities.Tick(player.Abilities, new AbilityOwner
+                {
+                    PlayerIndex = i,
+                    Position = player.Avatar.PositionXZ,
+                    AimDirection = player.Avatar.AimDirection.Value,
+                    Level = teamLevel,
+                    Stats = player.Stats.Final,
+                }, player.Stats, world);
+
                 var owner = new WeaponOwner
                 {
                     PlayerIndex = i,
@@ -461,12 +534,13 @@ namespace Toypocalypse.Game
                 weapons.Tick(player.Loadout, owner, world);
             }
 
-            projectiles.Simulate(dt, horde);
+            projectiles.Simulate(dt, horde, blasts);
+            blasts.Resolve(horde);
             orbits.Simulate(runTime, horde);
             horde.ApplyHits();
 
             HandleDeaths();
-            ShowDamageNumbers();
+            RecordCombatEvents();
             ApplyContactHits();
             UpdatePlayers(dt);
 
@@ -490,24 +564,54 @@ namespace Toypocalypse.Game
                 EnemyDeath death = horde.Deaths[d];
                 kills++;
                 orbs.Spawn(death.Position, balance.NormalXpForTier(death.Tier));
+                if (death.Owner < players.Count)
+                {
+                    PlayerRunState killer = players[death.Owner];
+                    abilities.OnKill(killer.Abilities, false, killer.Index, killer.Avatar.PositionXZ, world);
+                }
             }
         }
 
-        private void ShowDamageNumbers()
+        private void OnAbilityRequested(PlayerAvatar avatar, AbilitySlot slot, Vector2 aim)
         {
-            int shown = 0;
-            for (int h = 0; h < horde.HitReports.Length; h++)
+            if (Phase != RunPhase.Running)
             {
-                HitReport report = horde.HitReports[h];
-                bool crit = (report.Flags & EnemyHitFlags.Crit) != 0;
-                if (!crit && shown >= presentation.DamageNumbersPerTick)
-                {
-                    continue;
-                }
-
-                shown++;
-                damageNumbers.Spawn(new Vector3(report.Position.x, presentation.DamageNumberHeight, report.Position.y), report.Amount, crit);
+                return;
             }
+
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerRunState player = players[i];
+                if (player.Avatar == avatar && !player.IsDead)
+                {
+                    abilities.Request(player.Abilities, slot, new float2(aim.x, aim.y));
+                    return;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Hands this tick's hits, kills and ended projectiles to the presentation. Shots are added by the weapons
+        /// directly. In M2 the same stream is filled on clients from network events.
+        /// </summary>
+        private void RecordCombatEvents()
+        {
+            events.Impacts.AddRange(horde.HitReports.AsArray());
+
+            for (int d = 0; d < horde.Deaths.Length; d++)
+            {
+                EnemyDeath death = horde.Deaths[d];
+                events.Kills.Add(new KillEvent
+                {
+                    Position = death.Position,
+                    Direction = death.Direction,
+                    EnemyType = death.TypeIndex,
+                    Tier = death.Tier,
+                });
+            }
+
+            events.ProjectileEnds.AddRange(projectiles.Ended.AsArray());
+            events.Blasts.AddRange(blasts.Resolved.AsArray());
         }
 
         private void ApplyContactHits()
@@ -539,6 +643,7 @@ namespace Toypocalypse.Game
             player.IsDead = true;
             player.Deaths++;
             weapons.RemoveAll(player.Loadout, world);
+            abilities.Interrupt(player.Abilities);
             SyncAvatar(player);
         }
 
@@ -566,6 +671,29 @@ namespace Toypocalypse.Game
             avatar.MoveSpeed.Value = stats.MoveSpeed;
             avatar.IsDead.Value = player.IsDead;
             avatar.MovementLocked.Value = Phase != RunPhase.Running;
+
+            AbilityStatus status = BuildAbilityStatus(player.Abilities);
+            if (!status.Equals(avatar.Abilities.Value))
+            {
+                avatar.Abilities.Value = status;
+            }
+        }
+
+        private static AbilityStatus BuildAbilityStatus(PlayerAbilities kit)
+        {
+            AbilityState ability1 = kit[AbilitySlot.Ability1];
+            AbilityState ultimate = kit[AbilitySlot.Ultimate];
+            return new AbilityStatus
+            {
+                Ability1Cooldown = AbilityStatus.Quantize(ability1.CooldownFraction),
+                UltimateCooldown = AbilityStatus.Quantize(ultimate.CooldownFraction),
+                Ability1Charges = (byte)math.clamp(ability1.Charges, 0, byte.MaxValue),
+                UltimateCharges = (byte)math.clamp(ultimate.Charges, 0, byte.MaxValue),
+                Charging = ability1.IsCasting ? (byte)AbilitySlot.Ability1 : ultimate.IsCasting ? (byte)AbilitySlot.Ultimate : (byte)0,
+                BuffRemaining = AbilityStatus.Quantize(kit.BuffFraction),
+                BuffStacks = (byte)math.clamp(kit.StreakTriggers, 0, byte.MaxValue),
+                StreakKills = (ushort)math.clamp(kit.StreakKills, 0, ushort.MaxValue),
+            };
         }
 
         private void GainExperience()
@@ -700,6 +828,7 @@ namespace Toypocalypse.Game
                 FillHudSlots(localPlayer);
             }
 
+            FillHudAbilityStatus(localPlayer);
             hud.Refresh(hudState);
         }
 
@@ -747,6 +876,29 @@ namespace Toypocalypse.Game
             }
 
             FillEvolutionLegend(loadout);
+        }
+
+        /// <summary>Live ability values from the replicated status, so a client's HUD reads the same as the host's.</summary>
+        private void FillHudAbilityStatus(PlayerRunState player)
+        {
+            AbilityStatus status = player.Avatar.Abilities.Value;
+            AbilityDefinition passive = player.Character != null ? player.Character.Passive : null;
+
+            ref HudAbility passiveHud = ref hudState.Abilities[(int)AbilitySlot.Passive];
+            passiveHud.Active = AbilityStatus.Fraction(status.BuffRemaining);
+            passiveHud.Counter = passive != null && passive.Behavior == AbilityBehaviorKind.KillStreakBuff && passive.TriggerKills > 0
+                ? status.StreakKills
+                : -1;
+
+            ref HudAbility ability1Hud = ref hudState.Abilities[(int)AbilitySlot.Ability1];
+            ability1Hud.Cooldown = AbilityStatus.Fraction(status.Ability1Cooldown);
+            ability1Hud.Charging = status.Charging == (byte)AbilitySlot.Ability1;
+            ability1Hud.Counter = -1;
+
+            ref HudAbility ultimateHud = ref hudState.Abilities[(int)AbilitySlot.Ultimate];
+            ultimateHud.Cooldown = AbilityStatus.Fraction(status.UltimateCooldown);
+            ultimateHud.Charging = status.Charging == (byte)AbilitySlot.Ultimate;
+            ultimateHud.Counter = -1;
         }
 
         private void FillHudStats(StatValues final)
@@ -880,6 +1032,7 @@ namespace Toypocalypse.Game
                 Description = ability != null ? ability.Description : string.Empty,
                 Icon = ability != null ? ability.Icon : null,
                 UnlockLevel = unlockLevel,
+                Counter = -1,
             };
         }
 
@@ -958,6 +1111,7 @@ namespace Toypocalypse.Game
                 }
 
                 player.Avatar.LevelUpChoiceReceived -= OnLevelUpChoice;
+                player.Avatar.AbilityRequested -= OnAbilityRequested;
                 NetworkObject networkObject = player.Avatar.NetworkObject;
                 if (network != null && network.IsListening && network.IsServer && networkObject != null && networkObject.IsSpawned)
                 {
@@ -966,9 +1120,12 @@ namespace Toypocalypse.Game
             }
 
             players.Clear();
+            feedback?.Dispose();
+            events?.Dispose();
             hordeRenderer?.Dispose();
             horde?.Dispose();
             projectiles?.Dispose();
+            blasts?.Dispose();
             orbits?.Dispose();
             orbs?.Dispose();
             obstacles?.Dispose();

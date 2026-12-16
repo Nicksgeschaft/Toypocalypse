@@ -3,12 +3,26 @@ using UnityEngine.UIElements;
 
 namespace Toypocalypse.UI
 {
+    public enum DamageNumberKind
+    {
+        /// <summary>Damage dealt to an enemy.</summary>
+        Normal,
+
+        /// <summary>A critical hit on an enemy.</summary>
+        Crit,
+
+        /// <summary>Damage the local player took.</summary>
+        Hurt,
+    }
+
     public struct DamageNumberStyle
     {
         public Color Normal;
         public Color Crit;
+        public Color Hurt;
         public float FontSize;
         public float CritFontSize;
+        public float HurtFontSize;
         public float Lifetime;
         public float RiseSpeed;
     }
@@ -23,8 +37,8 @@ namespace Toypocalypse.UI
         private readonly Label[] labels;
         private readonly Vector3[] worldPositions;
         private readonly float[] ages;
-        private readonly bool[] crits;
         private readonly DamageNumberStyle style;
+        private readonly string[] numberTexts;
         private int next;
 
         public DamageNumberView(VisualElement parent, int poolSize, DamageNumberStyle style)
@@ -36,7 +50,7 @@ namespace Toypocalypse.UI
             labels = new Label[poolSize];
             worldPositions = new Vector3[poolSize];
             ages = new float[poolSize];
-            crits = new bool[poolSize];
+            numberTexts = new string[MaxCachedNumber + 1];
 
             for (int i = 0; i < poolSize; i++)
             {
@@ -49,19 +63,36 @@ namespace Toypocalypse.UI
             }
         }
 
-        public void Spawn(Vector3 worldPosition, float amount, bool crit)
+        // Numbers up to this value are cached as strings, so showing damage allocates nothing after warm-up.
+        private const int MaxCachedNumber = 9999;
+
+        public void Spawn(Vector3 worldPosition, float amount, DamageNumberKind kind)
         {
+            if (labels.Length == 0)
+            {
+                return;
+            }
+
             int i = next;
             next = (next + 1) % labels.Length;
 
             Label label = labels[i];
-            label.text = Mathf.RoundToInt(amount).ToString();
-            label.style.color = crit ? style.Crit : style.Normal;
-            label.style.fontSize = crit ? style.CritFontSize : style.FontSize;
+            label.text = NumberText(Mathf.Max(1, Mathf.RoundToInt(amount)));
+            label.style.color = kind == DamageNumberKind.Crit ? style.Crit : kind == DamageNumberKind.Hurt ? style.Hurt : style.Normal;
+            label.style.fontSize = kind == DamageNumberKind.Crit ? style.CritFontSize : kind == DamageNumberKind.Hurt ? style.HurtFontSize : style.FontSize;
             label.style.display = DisplayStyle.Flex;
             worldPositions[i] = worldPosition;
             ages[i] = 0f;
-            crits[i] = crit;
+        }
+
+        private string NumberText(int value)
+        {
+            if (value > MaxCachedNumber)
+            {
+                return value.ToString();
+            }
+
+            return numberTexts[value] ??= value.ToString();
         }
 
         public void Tick(float deltaTime, Camera camera)

@@ -1,36 +1,69 @@
 using System;
+using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Toypocalypse.Net
 {
-    /// <summary>Settings for a network session, taken from the BalanceConfig by the composition root.</summary>
+    /// <summary>Settings for the network layer, taken from the config by the composition root.</summary>
     public readonly struct SessionSettings
     {
         public readonly uint TickRate;
-        public readonly ushort LocalPort;
 
-        public SessionSettings(uint tickRate, ushort localPort)
+        /// <summary>
+        /// Authentication profile. Empty for the normal player; different profiles let several game windows on
+        /// one PC sign in as different players (development).
+        /// </summary>
+        public readonly string Profile;
+
+        public SessionSettings(uint tickRate, string profile)
         {
             TickRate = tickRate;
-            LocalPort = localPort;
+            Profile = profile;
         }
     }
 
+    /// <summary>What a new session should look like.</summary>
+    public readonly struct SessionRequest
+    {
+        public readonly string Name;
+        public readonly int MaxPlayers;
+        public readonly bool IsPrivate;
+
+        public SessionRequest(string name, int maxPlayers, bool isPrivate)
+        {
+            Name = name;
+            MaxPlayers = maxPlayers;
+            IsPrivate = isPrivate;
+        }
+    }
+
+    public enum SessionStatus
+    {
+        NotSignedIn,
+        SigningIn,
+        SignedIn,
+        Connecting,
+        Connected,
+        Failed,
+    }
+
     /// <summary>
-    /// Owns the NetworkManager and starts sessions. Solo play is a host session with one player,
-    /// so there is only one code path. M0/M1 start a local host without Unity services;
-    /// lobby and relay (Multiplayer Services) are added in M2 behind the same interface.
+    /// Owns the NetworkManager and the online session (Multiplayer Services: lobby and relay in one API).
+    /// The game is always online: solo play is a private session with one slot, so there is only one code path.
+    /// Multiplayer Services starts Netcode as host or client itself once a session is created or joined.
     /// </summary>
     public sealed class SessionService : IDisposable
     {
-        private const string LocalAddress = "127.0.0.1";
-
         private readonly SessionSettings settings;
         private GameObject networkRoot;
+        private ISession current;
 
         public SessionService(SessionSettings settings)
         {
@@ -40,22 +73,134 @@ namespace Toypocalypse.Net
 
         public NetworkManager NetworkManager { get; private set; }
 
-        public bool IsRunning => NetworkManager != null && NetworkManager.IsListening;
+        public SessionStatus Status { get; private set; }
 
+        /// <summary>Message of the last failure, for the lobby UI and logs. Empty if the last step worked.</summary>
+        public string LastError { get; private set; } = string.Empty;
+
+        /// <summary>Stable id of the signed-in player (Authentication); empty before sign-in.</summary>
+        public string PlayerId { get; private set; } = string.Empty;
+
+        /// <summary>The joined session, or null.</summary>
+        public ISession Current => current;
+
+        public bool IsRunning => NetworkManager != null && NetworkManager.IsListening;
         public bool IsHost => NetworkManager != null && NetworkManager.IsHost;
 
-        /// <summary>Starts a host that only listens on this machine. Returns false if the start failed.</summary>
-        public bool StartLocalHost()
+        /// <summary>Raised when Status, Current or LastError changes.</summary>
+        public event Action Changed;
+
+        /// <summary>Initializes Unity Services and signs in anonymously. Safe to call again once signed in.</summary>
+        public async Task<bool> SignInAsync()
         {
-            if (IsRunning)
+            if (Status == SessionStatus.SignedIn || Status == SessionStatus.Connected)
             {
-                Debug.LogWarning("SessionService: a session is already running.");
+                return true;
+            }
+
+            SetStatus(SessionStatus.SigningIn);
+            try
+            {
+                if (UnityServices.State != ServicesInitializationState.Initialized)
+                {
+                    var options = new InitializationOptions();
+                    if (!string.IsNullOrEmpty(settings.Profile))
+                    {
+                        options.SetProfile(settings.Profile);
+                    }
+
+                    await UnityServices.InitializeAsync(options);
+                }
+
+                if (!AuthenticationService.Instance.IsSignedIn)
+                {
+                    await AuthenticationService.Instance.SignInAnonymouslyAsync();
+                }
+
+                PlayerId = AuthenticationService.Instance.PlayerId;
+                LastError = string.Empty;
+                SetStatus(SessionStatus.SignedIn);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Fail("Sign-in failed", exception);
+                return false;
+            }
+        }
+
+        /// <summary>Creates a session over relay and starts this machine as its host.</summary>
+        public async Task<bool> CreateAsync(SessionRequest request)
+        {
+            if (!await SignInAsync() || !CanConnect())
+            {
                 return false;
             }
 
-            var transport = (UnityTransport)NetworkManager.NetworkConfig.NetworkTransport;
-            transport.SetConnectionData(LocalAddress, settings.LocalPort, LocalAddress);
-            return NetworkManager.StartHost();
+            SetStatus(SessionStatus.Connecting);
+            try
+            {
+                var options = new SessionOptions
+                {
+                    Name = request.Name,
+                    MaxPlayers = request.MaxPlayers,
+                    IsPrivate = request.IsPrivate,
+                }.WithRelayNetwork();
+
+                IHostSession session = await MultiplayerService.Instance.CreateSessionAsync(options);
+                Attach(session);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Fail("Creating the session failed", exception);
+                return false;
+            }
+        }
+
+        /// <summary>Joins a session by its code and starts this machine as a client.</summary>
+        public async Task<bool> JoinByCodeAsync(string code)
+        {
+            if (!await SignInAsync() || !CanConnect())
+            {
+                return false;
+            }
+
+            SetStatus(SessionStatus.Connecting);
+            try
+            {
+                ISession session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim());
+                Attach(session);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Fail("Joining the session failed", exception);
+                return false;
+            }
+        }
+
+        /// <summary>Leaves the current session; Multiplayer Services also stops Netcode.</summary>
+        public async Task LeaveAsync()
+        {
+            ISession session = current;
+            if (session == null)
+            {
+                return;
+            }
+
+            Detach();
+            try
+            {
+                await session.LeaveAsync();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"SessionService: leaving the session failed: {exception.Message}");
+            }
+
+            Shutdown();
+            SetStatus(SessionStatus.SignedIn);
         }
 
         /// <summary>
@@ -90,6 +235,14 @@ namespace Toypocalypse.Net
 
         public void Dispose()
         {
+            if (current != null)
+            {
+                // Fire and forget on quit: the lobby service drops the player by itself if this does not arrive.
+                ISession session = current;
+                Detach();
+                _ = session.LeaveAsync();
+            }
+
             Shutdown();
 
             if (networkRoot != null)
@@ -101,9 +254,64 @@ namespace Toypocalypse.Net
             NetworkManager = null;
         }
 
+        private bool CanConnect()
+        {
+            if (current == null && !IsRunning)
+            {
+                return true;
+            }
+
+            LastError = "Already in a session.";
+            Debug.LogWarning("SessionService: already in a session.");
+            Changed?.Invoke();
+            return false;
+        }
+
+        private void Attach(ISession session)
+        {
+            current = session;
+            session.RemovedFromSession += OnSessionEnded;
+            session.Deleted += OnSessionEnded;
+            LastError = string.Empty;
+            SetStatus(SessionStatus.Connected);
+        }
+
+        private void Detach()
+        {
+            if (current == null)
+            {
+                return;
+            }
+
+            current.RemovedFromSession -= OnSessionEnded;
+            current.Deleted -= OnSessionEnded;
+            current = null;
+        }
+
+        private void OnSessionEnded()
+        {
+            Detach();
+            Shutdown();
+            SetStatus(SessionStatus.SignedIn);
+        }
+
+        private void Fail(string what, Exception exception)
+        {
+            LastError = $"{what}: {exception.Message}";
+            Debug.LogError($"SessionService: {LastError}");
+            SetStatus(SessionStatus.Failed);
+        }
+
+        private void SetStatus(SessionStatus status)
+        {
+            Status = status;
+            Changed?.Invoke();
+        }
+
         private void CreateNetworkManager()
         {
-            // Built in code so all network settings come from the balance config, not from a scene object.
+            // Built in code so all network settings come from the config, not from a scene object.
+            // Multiplayer Services finds it through NetworkManager.Singleton and configures the transport for relay.
             networkRoot = new GameObject("NetworkManager");
             UnityTransport transport = networkRoot.AddComponent<UnityTransport>();
             NetworkManager manager = networkRoot.AddComponent<NetworkManager>();

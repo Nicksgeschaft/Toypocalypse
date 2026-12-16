@@ -262,7 +262,7 @@ namespace Toypocalypse.Enemies
 
         public NativeList<EnemyDeath> Deaths;
         public NativeList<int> DeadSlots;
-        public NativeList<HitReport> Reports;
+        public NativeList<ImpactEvent> Reports;
 
         public void Execute()
         {
@@ -274,20 +274,37 @@ namespace Toypocalypse.Enemies
                     continue;
                 }
 
-                float damage = CombatMath.DamageAfterArmor(hit.Damage, Types[TypeIndex[i]].Armor, MaxArmorReduction);
+                float damage = (hit.Flags & EnemyHitFlags.TrueDamage) != 0
+                    ? hit.Damage
+                    : CombatMath.DamageAfterArmor(hit.Damage, Types[TypeIndex[i]].Armor, MaxArmorReduction);
                 Health[i] -= damage;
                 Knockbacks[i] += hit.Knockback;
                 HitFlash[i] = 1f;
 
                 if (Reports.Length < MaxHitReports)
                 {
-                    Reports.Add(new HitReport { Position = Positions[i], Amount = damage, Flags = hit.Flags });
+                    Reports.Add(new ImpactEvent
+                    {
+                        Position = Positions[i],
+                        Direction = hit.Direction,
+                        Amount = damage,
+                        Source = hit.Source,
+                        Owner = hit.Owner,
+                        Flags = hit.Flags,
+                    });
                 }
 
                 if (Health[i] <= 0f)
                 {
                     Alive[i] = 0;
-                    Deaths.Add(new EnemyDeath { Position = Positions[i], TypeIndex = TypeIndex[i], Tier = Tier[i] });
+                    Deaths.Add(new EnemyDeath
+                    {
+                        Position = Positions[i],
+                        Direction = hit.Direction,
+                        TypeIndex = TypeIndex[i],
+                        Tier = Tier[i],
+                        Owner = hit.Owner,
+                    });
                     DeadSlots.Add(i);
                 }
             }

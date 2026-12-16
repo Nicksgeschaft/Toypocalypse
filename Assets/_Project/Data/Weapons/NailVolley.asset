@@ -96,5 +96,13 @@ MonoBehaviour:
     Tints:
     - {r: 0.1, g: 0.85, b: 1, a: 1}
     - {r: 1, g: 0.8, b: 0.1, a: 1}
+  bladeTrail:
+    Count: 0
+    TimeStep: 0
+    Alpha: 0
+    Material: {fileID: 0}
+  impactEffect: {fileID: 11400000, guid: 7527ceabeaa0d534b94839a228db6ffa, type: 2}
+  muzzleEffect: {fileID: 11400000, guid: 0a6144bd0b9f5794aa06465e2e4ab316, type: 2}
+  muzzleOffset: 0.45
   evolution: {fileID: 0}
   evolutionPassive: {fileID: 11400000, guid: a3ce104b019eea04fa55e866cb271053, type: 2}

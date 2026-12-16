@@ -85,6 +85,7 @@ namespace Toypocalypse.DevTools
                 $"Tick {m.TickMs:0.00} ms, max {m.TickMsMax:0.00} ms\n" +
                 $"Enemies {m.Enemies} / target {m.TargetEnemies}, drawn {m.DrawnEnemies}\n" +
                 $"Projectiles {m.Projectiles}, orbs {m.Orbs}\n" +
+                $"Effects {m.EffectParticles} particles, {m.EffectMs:0.00} ms, dropped {m.EffectsDropped}\n" +
                 $"Time {seconds / 60:00}:{seconds % 60:00}, level {run.Level}, kills {run.Kills}, {run.Phase}";
             invulnerableButton.text = $"Invulnerable: {(run.CheatInvulnerable ? "ON" : "OFF")}";
             spawnerButton.text = $"Spawner: {(run.SpawnerEnabled ? "ON" : "OFF")}";
@@ -116,6 +117,8 @@ namespace Toypocalypse.DevTools
             AddButton(scroll, "Kill all enemies", () => Run?.CheatKillAllEnemies());
             AddButton(scroll, "Skip 1:00", () => Run?.CheatSkipTime(60f));
             AddButton(scroll, "Heal full", () => Run?.CheatHealFull());
+            AddButton(scroll, "Reset ability cooldowns", () => Run?.CheatResetCooldowns());
+            AddButton(scroll, "Evolve ready weapons", () => Run?.CheatEvolveWeapons());
             invulnerableButton = AddButton(scroll, "Invulnerable", () =>
             {
                 RunDirector run = Run;

@@ -21,16 +21,17 @@ namespace Toypocalypse.Game
         public int NewLevel;
     }
 
-    /// <summary>Host-side state of one player in a run: stats, loadout, health, level-up cards.</summary>
+    /// <summary>Host-side state of one player in a run: stats, loadout, abilities, health, level-up cards.</summary>
     public sealed class PlayerRunState
     {
-        public PlayerRunState(int index, PlayerAvatar avatar, CharacterDefinition character, StatBlock stats, Loadout loadout)
+        public PlayerRunState(int index, PlayerAvatar avatar, CharacterDefinition character, StatBlock stats, Loadout loadout, PlayerAbilities abilities)
         {
             Index = index;
             Avatar = avatar;
             Character = character;
             Stats = stats;
             Loadout = loadout;
+            Abilities = abilities;
             Health = stats.Final.MaxHealth;
         }
 
@@ -39,6 +40,7 @@ namespace Toypocalypse.Game
         public CharacterDefinition Character { get; }
         public StatBlock Stats { get; }
         public Loadout Loadout { get; }
+        public PlayerAbilities Abilities { get; }
 
         public float Health { get; set; }
         public bool IsDead { get; set; }

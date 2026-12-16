@@ -10,7 +10,11 @@ using Unity.Profiling;
 
 namespace Toypocalypse.Weapons
 {
-    /// <summary>Everything needed to fire one projectile. Distances in meters, speeds in m/s.</summary>
+    /// <summary>
+    /// Everything needed to fire one projectile. Distances in meters, speeds in m/s. Optional parts stay 0:
+    /// BlastRadius above 0 makes it explode (at the first enemy, an obstacle or the end of its range) instead of
+    /// hitting one enemy; TurnRate curves its path; FollowDamage is the damage on every target after the first.
+    /// </summary>
     public struct ProjectileSpawn
     {
         public float2 Position;
@@ -24,6 +28,24 @@ namespace Toypocalypse.Weapons
         public int Pierce;
         public byte Owner;
         public byte Visual;
+
+        /// <summary>Explosion radius in meters; 0 = no explosion.</summary>
+        public float BlastRadius;
+
+        /// <summary>Extra damage of the explosion at 0 health of an enemy, e.g. 2 = +200 % (scaled by missing health).</summary>
+        public float ExecuteBonus;
+
+        /// <summary>Most damage one explosion hit deals after the execute bonus, before crits; 0 = no cap.</summary>
+        public float MaxDamage;
+
+        /// <summary>True damage: hits and explosions ignore armor.</summary>
+        public bool IgnoresArmor;
+
+        /// <summary>Radians per second the flight direction turns; the sign picks the side.</summary>
+        public float TurnRate;
+
+        /// <summary>Damage on every target after the first; 0 or less keeps the full damage.</summary>
+        public float FollowDamage;
     }
 
     /// <summary>
@@ -48,11 +70,18 @@ namespace Toypocalypse.Weapons
         private NativeArray<byte> owner;
         private NativeArray<byte> visual;
         private NativeArray<byte> alive;
+        private NativeArray<float> blastRadius;
+        private NativeArray<float> executeBonus;
+        private NativeArray<float> maxDamage;
+        private NativeArray<byte> hitFlags;
+        private NativeArray<float> turnRate;
+        private NativeArray<float> followDamage;
 
         private static readonly ProfilerMarker SimulateMarker = new ProfilerMarker("Weapons.Projectiles");
 
         private NativeList<int> freeSlots;
         private NativeQueue<int> finished;
+        private NativeList<ProjectileEndEvent> ended;
         private uint tickSeed = 1;
 
         public ProjectileSystem(int capacity)
@@ -73,6 +102,12 @@ namespace Toypocalypse.Weapons
             owner = new NativeArray<byte>(capacity, Allocator.Persistent);
             visual = new NativeArray<byte>(capacity, Allocator.Persistent);
             alive = new NativeArray<byte>(capacity, Allocator.Persistent);
+            blastRadius = new NativeArray<float>(capacity, Allocator.Persistent);
+            executeBonus = new NativeArray<float>(capacity, Allocator.Persistent);
+            maxDamage = new NativeArray<float>(capacity, Allocator.Persistent);
+            hitFlags = new NativeArray<byte>(capacity, Allocator.Persistent);
+            turnRate = new NativeArray<float>(capacity, Allocator.Persistent);
+            followDamage = new NativeArray<float>(capacity, Allocator.Persistent);
 
             freeSlots = new NativeList<int>(capacity, Allocator.Persistent);
             for (int i = capacity - 1; i >= 0; i--)
@@ -81,6 +116,7 @@ namespace Toypocalypse.Weapons
             }
 
             finished = new NativeQueue<int>(Allocator.Persistent);
+            ended = new NativeList<ProjectileEndEvent>(64, Allocator.Persistent);
         }
 
         public int Capacity { get; }
@@ -104,6 +140,9 @@ namespace Toypocalypse.Weapons
         public NativeArray<byte> Owner => owner;
         public NativeArray<byte> Visual => visual;
         public NativeArray<byte> Alive => alive;
+
+        /// <summary>Projectiles that ended during the last Simulate (hit, obstacle or range), for the presentation.</summary>
+        public NativeList<ProjectileEndEvent> Ended => ended;
 
         public bool Spawn(in ProjectileSpawn spawn)
         {
@@ -129,17 +168,24 @@ namespace Toypocalypse.Weapons
             lastHit[i] = -1;
             owner[i] = spawn.Owner;
             visual[i] = spawn.Visual;
+            blastRadius[i] = math.max(0f, spawn.BlastRadius);
+            executeBonus[i] = math.max(0f, spawn.ExecuteBonus);
+            maxDamage[i] = math.max(0f, spawn.MaxDamage);
+            hitFlags[i] = spawn.IgnoresArmor ? EnemyHitFlags.TrueDamage : (byte)0;
+            turnRate[i] = spawn.TurnRate;
+            followDamage[i] = spawn.FollowDamage;
             alive[i] = 1;
             ActiveCount++;
             return true;
         }
 
-        /// <summary>Moves all projectiles one tick and enqueues their hits into the horde.</summary>
-        public void Simulate(float deltaTime, HordeSimulation horde)
+        /// <summary>Moves all projectiles one tick, enqueues their hits into the horde and their explosions into blasts.</summary>
+        public void Simulate(float deltaTime, HordeSimulation horde, BlastSystem blasts)
         {
             using (SimulateMarker.Auto())
             {
                 NativeArray<float2>.Copy(Positions, PrevPositions);
+                ended.Clear();
                 tickSeed = tickSeed * 747796405u + 2891336453u;
 
                 new ProjectileMoveJob
@@ -158,6 +204,14 @@ namespace Toypocalypse.Weapons
                     Pierce = Pierce,
                     LastHit = LastHit,
                     Alive = Alive,
+                    Owner = Owner,
+                    Visual = Visual,
+                    BlastRadius = blastRadius,
+                    ExecuteBonus = executeBonus,
+                    MaxDamage = maxDamage,
+                    HitFlags = hitFlags,
+                    TurnRate = turnRate,
+                    FollowDamage = followDamage,
                     EnemyPositions = horde.Positions,
                     EnemyAlive = horde.Alive,
                     EnemyTypeIndex = horde.TypeIndex,
@@ -168,11 +222,24 @@ namespace Toypocalypse.Weapons
                     ObstacleGrid = horde.Obstacles.Grid,
                     ObstacleCells = horde.Obstacles.Cells,
                     Hits = horde.PendingHits.AsParallelWriter(),
+                    Blasts = blasts.Pending.AsParallelWriter(),
                     Finished = finished.AsParallelWriter(),
                 }.Schedule(Capacity, 64).Complete();
 
                 while (finished.TryDequeue(out int slot))
                 {
+                    float2 velocity = velocities[slot];
+                    float speed = math.length(velocity);
+                    ended.Add(new ProjectileEndEvent
+                    {
+                        Position = positions[slot],
+                        Direction = speed > 0f ? velocity / speed : float2.zero,
+                        Speed = speed,
+                        Traveled = traveled[slot],
+                        Source = visual[slot],
+                        Owner = owner[slot],
+                        Lane = (byte)(slot & 1),
+                    });
                     freeSlots.Add(slot);
                     ActiveCount--;
                 }
@@ -215,8 +282,15 @@ namespace Toypocalypse.Weapons
             owner.Dispose();
             visual.Dispose();
             alive.Dispose();
+            blastRadius.Dispose();
+            executeBonus.Dispose();
+            maxDamage.Dispose();
+            hitFlags.Dispose();
+            turnRate.Dispose();
+            followDamage.Dispose();
             freeSlots.Dispose();
             finished.Dispose();
+            ended.Dispose();
         }
     }
 
@@ -227,17 +301,25 @@ namespace Toypocalypse.Weapons
         public uint Seed;
 
         public NativeArray<float2> Positions;
-        [ReadOnly] public NativeArray<float2> Velocities;
+        public NativeArray<float2> Velocities;
         public NativeArray<float> Remaining;
         public NativeArray<float> Traveled;
-        [ReadOnly] public NativeArray<float> Damage;
         [ReadOnly] public NativeArray<float> Radius;
         [ReadOnly] public NativeArray<float> CritChance;
         [ReadOnly] public NativeArray<float> CritDamage;
         [ReadOnly] public NativeArray<float> Knockback;
+        public NativeArray<float> Damage;
         public NativeArray<int> Pierce;
         public NativeArray<int> LastHit;
         public NativeArray<byte> Alive;
+        [ReadOnly] public NativeArray<byte> Owner;
+        [ReadOnly] public NativeArray<byte> Visual;
+        [ReadOnly] public NativeArray<float> BlastRadius;
+        [ReadOnly] public NativeArray<float> ExecuteBonus;
+        [ReadOnly] public NativeArray<float> MaxDamage;
+        [ReadOnly] public NativeArray<byte> HitFlags;
+        [ReadOnly] public NativeArray<float> TurnRate;
+        [ReadOnly] public NativeArray<float> FollowDamage;
 
         [ReadOnly] public NativeArray<float2> EnemyPositions;
         [ReadOnly] public NativeArray<byte> EnemyAlive;
@@ -252,6 +334,7 @@ namespace Toypocalypse.Weapons
         [ReadOnly] public NativeArray<byte> ObstacleCells;
 
         public NativeQueue<EnemyHit>.ParallelWriter Hits;
+        public NativeQueue<BlastRequest>.ParallelWriter Blasts;
         public NativeQueue<int>.ParallelWriter Finished;
 
         public void Execute(int i)
@@ -263,6 +346,15 @@ namespace Toypocalypse.Weapons
 
             float2 start = Positions[i];
             float2 velocity = Velocities[i];
+            float turn = TurnRate[i];
+            if (turn != 0f)
+            {
+                // Curved flight (rockets): the direction turns, the speed stays.
+                math.sincos(turn * DeltaTime, out float sin, out float cos);
+                velocity = new float2(velocity.x * cos - velocity.y * sin, velocity.x * sin + velocity.y * cos);
+                Velocities[i] = velocity;
+            }
+
             float travel = math.min(math.length(velocity) * DeltaTime, Remaining[i]);
             float2 direction = math.normalizesafe(velocity);
             float radius = Radius[i];
@@ -279,6 +371,7 @@ namespace Toypocalypse.Weapons
 
                 if (ObstacleMap.IsBlocked(ObstacleCells, ObstacleGrid, position, CellMasks.Flyers))
                 {
+                    Explode(i, position, direction);
                     Finish(i, position);
                     return;
                 }
@@ -289,13 +382,24 @@ namespace Toypocalypse.Weapons
                     continue;
                 }
 
+                if (BlastRadius[i] > 0f)
+                {
+                    // Explosive projectiles damage through their blast only, the enemy they touched included.
+                    Explode(i, position, direction);
+                    Finish(i, position);
+                    return;
+                }
+
                 float damage = CombatMath.RollCrit(ref random, Damage[i], CritChance[i], CritDamage[i], out bool crit);
                 Hits.Enqueue(new EnemyHit
                 {
                     Enemy = enemy,
                     Damage = damage,
                     Knockback = direction * Knockback[i],
-                    Flags = crit ? EnemyHitFlags.Crit : (byte)0,
+                    Direction = direction,
+                    Flags = (byte)((crit ? EnemyHitFlags.Crit : 0) | HitFlags[i]),
+                    Source = Visual[i],
+                    Owner = Owner[i],
                 });
 
                 LastHit[i] = enemy;
@@ -310,6 +414,11 @@ namespace Toypocalypse.Weapons
                 {
                     Pierce[i] = pierce - 1;
                 }
+
+                if (FollowDamage[i] > 0f)
+                {
+                    Damage[i] = FollowDamage[i];
+                }
             }
 
             Positions[i] = position;
@@ -318,8 +427,33 @@ namespace Toypocalypse.Weapons
             Remaining[i] = remaining;
             if (remaining <= 0f)
             {
+                Explode(i, position, direction);
                 Finish(i, position);
             }
+        }
+
+        private void Explode(int i, float2 position, float2 direction)
+        {
+            if (BlastRadius[i] <= 0f)
+            {
+                return;
+            }
+
+            Blasts.Enqueue(new BlastRequest
+            {
+                Position = position,
+                Direction = direction,
+                Radius = BlastRadius[i],
+                Damage = Damage[i],
+                CritChance = CritChance[i],
+                CritDamage = CritDamage[i],
+                Knockback = Knockback[i],
+                ExecuteBonus = ExecuteBonus[i],
+                MaxDamage = MaxDamage[i],
+                HitFlags = HitFlags[i],
+                Owner = Owner[i],
+                Visual = Visual[i],
+            });
         }
 
         private void Finish(int i, float2 position)

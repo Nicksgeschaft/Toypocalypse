@@ -221,12 +221,16 @@ namespace Toypocalypse.Weapons
 
                             Immunity[immunityIndex] = RunTime + group.HitInterval;
                             float damage = CombatMath.RollCrit(ref random, group.Damage, group.CritChance, group.CritDamage, out bool crit);
+                            float2 push = math.normalizesafe(enemyPosition - center);
                             Hits.Enqueue(new EnemyHit
                             {
                                 Enemy = enemy,
                                 Damage = damage,
-                                Knockback = math.normalizesafe(enemyPosition - center) * group.Knockback,
+                                Knockback = push * group.Knockback,
+                                Direction = push,
                                 Flags = crit ? EnemyHitFlags.Crit : (byte)0,
+                                Source = group.Visual,
+                                Owner = group.Owner,
                             });
                         }
                     }

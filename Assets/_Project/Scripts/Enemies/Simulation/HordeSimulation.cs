@@ -67,7 +67,7 @@ namespace Toypocalypse.Enemies
         private NativeQueue<EnemyHit> pendingHits;
         private NativeQueue<PlayerContactHit> contactHits;
         private NativeList<EnemyDeath> deaths;
-        private NativeList<HitReport> hitReports;
+        private NativeList<ImpactEvent> hitReports;
 
         /// <summary>Weapons that hit the same enemy repeatedly (orbits, zones) use one of these immunity slots each.</summary>
         public const int MaxHitGroups = 32;
@@ -133,7 +133,7 @@ namespace Toypocalypse.Enemies
             pendingHits = new NativeQueue<EnemyHit>(Allocator.Persistent);
             contactHits = new NativeQueue<PlayerContactHit>(Allocator.Persistent);
             deaths = new NativeList<EnemyDeath>(256, Allocator.Persistent);
-            hitReports = new NativeList<HitReport>(settings.MaxHitReportsPerTick, Allocator.Persistent);
+            hitReports = new NativeList<ImpactEvent>(settings.MaxHitReportsPerTick, Allocator.Persistent);
             DeadSlots = new NativeList<int>(256, Allocator.Persistent);
 
             freeSlots = new NativeList<int>(capacity, Allocator.Persistent);
@@ -188,7 +188,7 @@ namespace Toypocalypse.Enemies
         public NativeList<EnemyDeath> Deaths => deaths;
 
         /// <summary>Applied hits of the last ApplyHits, for damage numbers.</summary>
-        public NativeList<HitReport> HitReports => hitReports;
+        public NativeList<ImpactEvent> HitReports => hitReports;
 
         public GridInfo HashGrid => hash.Grid;
         public NativeArray<int> HashCellStart => hash.CellStart;

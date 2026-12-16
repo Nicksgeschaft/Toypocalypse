@@ -33,7 +33,9 @@ namespace Toypocalypse.Game.Editor
             EnsureFolder(DataRoot + "/Passives");
             EnsureFolder(DataRoot + "/Enemies");
             EnsureFolder(DataRoot + "/Levels");
+            EnsureFolder(DataRoot + "/Effects");
             EnsureFolder(MaterialRoot);
+            EnsureFolder(MaterialRoot + "/Effects");
 
             CreatePassive("Stuffing", "passive.stuffing", "Stuffing", "+150 max health per level.", StatId.MaxHealth, ModifierKind.Flat, new[] { 150f, 300f, 450f, 600f, 750f });
             CreatePassive("TinSkin", "passive.tin_skin", "Tin Skin", "+8 armor per level.", StatId.Armor, ModifierKind.Flat, new[] { 8f, 16f, 24f, 32f, 40f });
@@ -55,6 +57,26 @@ namespace Toypocalypse.Game.Editor
                 25f, 8f, 1f, 3.3f, 0.3f, PrimitiveType.Sphere, new Color(0.3f, 0.85f, 0.95f));
             EnemyDefinition brute = CreateEnemy("PlaceholderBrute", "enemy.placeholder_brute", "Glitch Brute", EnemyRole.Tough,
                 120f, 15f, 1.2f, 2.2f, 0.55f, PrimitiveType.Cube, new Color(0.45f, 0.85f, 0.35f));
+
+            Effects effects = CreateEffects();
+            AttachDeathEffect(grunt, effects.ToyPop);
+            AttachDeathEffect(runner, effects.ToyPop);
+            AttachDeathEffect(brute, effects.ToyPop);
+            AttachWeaponEffects(nailVolley, effects.NailSpark, effects.NailMuzzle, default);
+            AttachWeaponEffects(pinwheel, effects.PinwheelSpark, null, new BladeTrail
+            {
+                Count = 3,
+                TimeStep = 0.035f,
+                Alpha = 0.2f,
+                Material = effects.PinwheelTrail,
+            });
+
+            // Rivet's full kit: passive, ability 1, ultimate and the evolution of her signature weapon.
+            RivetKitSetup.Create(rivet, nailVolley, effects.NailSpark, effects.NailMuzzle);
+
+            // Rivet's model from the Blender pipeline (Art/Blender~/build_rivet.py), if it has been built.
+            EnsureFolder(DataRoot + "/Characters");
+            ToyModelSetup.CreateRivet(rivet);
 
             WaveTable waves = CreateWaveTable(grunt, runner, brute);
             ObstacleGrid grid = LoadOrCreate<ObstacleGrid>(DataRoot + "/Levels/KidsRoomObstacles.asset");
@@ -96,6 +118,131 @@ namespace Toypocalypse.Game.Editor
             Set(so, "evolutionPassive", passive);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(weapon);
+        }
+
+        private struct Effects
+        {
+            public EffectDefinition ToyPop;
+            public EffectDefinition NailSpark;
+            public EffectDefinition NailMuzzle;
+            public EffectDefinition PinwheelSpark;
+            public Material PinwheelTrail;
+        }
+
+        /// <summary>
+        /// The M1 combat effects. Solid pieces (stuffing, confetti) are alpha blended and lightly shaded; sparks and
+        /// flashes are additive with HDR colors above 1, so bloom makes them glow.
+        /// </summary>
+        private static Effects CreateEffects()
+        {
+            string folder = DataRoot + "/Effects";
+            string materials = MaterialRoot + "/Effects";
+            Material solid = EffectMaterial(materials + "/EffectSolid.mat", false, 1f, 0.5f);
+            Material glow = EffectMaterial(materials + "/EffectGlow.mat", true, 1f, 0f);
+            string trailPath = materials + "/PinwheelTrail.mat";
+            bool trailExisted = AssetDatabase.LoadAssetAtPath<Material>(trailPath) != null;
+            Material trail = EffectMaterial(trailPath, true, 1.2f, 0f);
+            if (!trailExisted)
+            {
+                // The blade color, so the afterimages read as the same blades.
+                trail.SetColor("_BaseColor", new Color(0.35f, 0.95f, 0.8f));
+                EditorUtility.SetDirty(trail);
+            }
+            Mesh cube = BuiltinMesh(PrimitiveType.Cube);
+
+            EffectDefinition confetti = Effect(folder + "/Confetti.asset", e => e.EditorSetup(cube, solid,
+                new[] { new Color(1f, 0.35f, 0.5f), new Color(1f, 0.85f, 0.2f), new Color(0.3f, 0.8f, 1f), new Color(0.5f, 1f, 0.4f) },
+                0f, new Vector3(0.12f, 0.02f, 0.08f), 1f, 0.6f, 0.7f, 0f, 720f,
+                new Vector2Int(3, 5), new Vector2(0.6f, 0.9f), new Vector2(1f, 3f), new Vector2(3f, 5f),
+                360f, 0.5f, 0.15f, 10f, 2.5f, true, 1000, null));
+
+            // Stuffing bits in the enemy's color (tint strength 0.7), with confetti on top.
+            EffectDefinition pop = Effect(folder + "/ToyPop.asset", e => e.EditorSetup(cube, solid,
+                new[] { new Color(0.95f, 0.93f, 0.9f), Color.white },
+                0.7f, new Vector3(0.14f, 0.14f, 0.14f), 1f, 0.2f, 0.6f, 0f, 540f,
+                new Vector2Int(6, 9), new Vector2(0.35f, 0.6f), new Vector2(1.5f, 4f), new Vector2(2f, 4.5f),
+                360f, 0.45f, 0.15f, 14f, 1.5f, true, 1500, new[] { confetti }));
+
+            EffectDefinition nailSpark = Effect(folder + "/NailSpark.asset", e => e.EditorSetup(cube, glow,
+                new[] { new Color(0.3f, 2.2f, 3f), new Color(3f, 2.2f, 0.4f) },
+                0f, new Vector3(0.035f, 0.035f, 0.035f), 1f, 0.3f, 0.3f, 0.6f, 0f,
+                new Vector2Int(3, 5), new Vector2(0.1f, 0.2f), new Vector2(5f, 9f), new Vector2(0.5f, 2.5f),
+                130f, 0.7f, 0.05f, 6f, 4f, false, 600, null));
+
+            EffectDefinition nailMuzzle = Effect(folder + "/NailMuzzle.asset", e => e.EditorSetup(cube, glow,
+                new[] { new Color(3f, 2.4f, 0.6f), new Color(0.6f, 2.5f, 3f) },
+                0f, new Vector3(0.05f, 0.05f, 0.05f), 1f, 0f, 0.2f, 0.5f, 0f,
+                new Vector2Int(3, 4), new Vector2(0.06f, 0.11f), new Vector2(4f, 8f), new Vector2(0f, 0.6f),
+                40f, 0.7f, 0.02f, 0f, 6f, false, 200, null));
+
+            EffectDefinition pinwheelSpark = Effect(folder + "/PinwheelSpark.asset", e => e.EditorSetup(cube, glow,
+                new[] { new Color(0.6f, 2.6f, 2.1f), new Color(2.6f, 2.6f, 2.6f) },
+                0f, new Vector3(0.04f, 0.04f, 0.04f), 1f, 0.3f, 0.3f, 0.5f, 0f,
+                new Vector2Int(2, 4), new Vector2(0.1f, 0.18f), new Vector2(3f, 6f), new Vector2(1f, 2.5f),
+                160f, 0.6f, 0.05f, 8f, 3f, false, 400, null));
+
+            return new Effects
+            {
+                ToyPop = pop,
+                NailSpark = nailSpark,
+                NailMuzzle = nailMuzzle,
+                PinwheelSpark = pinwheelSpark,
+                PinwheelTrail = trail,
+            };
+        }
+
+        internal static EffectDefinition Effect(string path, System.Action<EffectDefinition> setup)
+        {
+            var effect = LoadOrCreate<EffectDefinition>(path, out bool created);
+            if (created)
+            {
+                setup(effect);
+                EditorUtility.SetDirty(effect);
+            }
+
+            return effect;
+        }
+
+        /// <summary>Fills the death effect of an enemy that has none yet; never replaces a chosen one.</summary>
+        private static void AttachDeathEffect(EnemyDefinition enemy, EffectDefinition effect)
+        {
+            var so = new SerializedObject(enemy);
+            if (so.FindProperty("deathEffect").objectReferenceValue != null)
+            {
+                return;
+            }
+
+            Set(so, "deathEffect", effect);
+            Material material = enemy.Material;
+            Set(so, "effectColor", material != null && material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : Color.white);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Fills empty effect slots and an unset blade trail of a weapon; never replaces chosen values.</summary>
+        private static void AttachWeaponEffects(WeaponDefinition weapon, EffectDefinition impact, EffectDefinition muzzle, BladeTrail trail)
+        {
+            var so = new SerializedObject(weapon);
+            if (impact != null && so.FindProperty("impactEffect").objectReferenceValue == null)
+            {
+                Set(so, "impactEffect", impact);
+            }
+
+            if (muzzle != null && so.FindProperty("muzzleEffect").objectReferenceValue == null)
+            {
+                Set(so, "muzzleEffect", muzzle);
+            }
+
+            SerializedProperty trailProperty = so.FindProperty("bladeTrail");
+            SerializedProperty trailMaterial = trailProperty.FindPropertyRelative(nameof(BladeTrail.Material));
+            if (trail.Count > 0 && trailMaterial.objectReferenceValue == null)
+            {
+                trailProperty.FindPropertyRelative(nameof(BladeTrail.Count)).intValue = trail.Count;
+                trailProperty.FindPropertyRelative(nameof(BladeTrail.TimeStep)).floatValue = trail.TimeStep;
+                trailProperty.FindPropertyRelative(nameof(BladeTrail.Alpha)).floatValue = trail.Alpha;
+                trailMaterial.objectReferenceValue = trail.Material;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static WeaponDefinition CreateNailVolley()
@@ -185,7 +332,7 @@ namespace Toypocalypse.Game.Editor
             return weapon;
         }
 
-        private static void SetBundle(SerializedObject so, ProjectileBundle bundle)
+        internal static void SetBundle(SerializedObject so, ProjectileBundle bundle)
         {
             SerializedProperty property = so.FindProperty("projectileBundle");
             property.FindPropertyRelative(nameof(ProjectileBundle.Count)).intValue = bundle.Count;
@@ -202,9 +349,15 @@ namespace Toypocalypse.Game.Editor
 
         private static void SetLevels(SerializedObject so, System.Func<int, WeaponLevel> levelAt)
         {
+            SetLevels(so, WeaponDefinition.MaxLevel, levelAt);
+        }
+
+        /// <summary>Writes <paramref name="count"/> levels (5 for a weapon, 1 for an evolution).</summary>
+        internal static void SetLevels(SerializedObject so, int count, System.Func<int, WeaponLevel> levelAt)
+        {
             SerializedProperty levels = so.FindProperty("levels");
-            levels.arraySize = WeaponDefinition.MaxLevel;
-            for (int i = 0; i < WeaponDefinition.MaxLevel; i++)
+            levels.arraySize = count;
+            for (int i = 0; i < count; i++)
             {
                 WeaponLevel value = levelAt(i);
                 SerializedProperty element = levels.GetArrayElementAtIndex(i);
@@ -220,6 +373,8 @@ namespace Toypocalypse.Game.Editor
                 element.FindPropertyRelative(nameof(WeaponLevel.Interval)).floatValue = value.Interval;
                 element.FindPropertyRelative(nameof(WeaponLevel.Spread)).floatValue = value.Spread;
                 element.FindPropertyRelative(nameof(WeaponLevel.Knockback)).floatValue = value.Knockback;
+                element.FindPropertyRelative(nameof(WeaponLevel.PierceDamageShare)).floatValue = value.PierceDamageShare;
+                element.FindPropertyRelative(nameof(WeaponLevel.PierceDamageFlat)).floatValue = value.PierceDamageFlat;
             }
         }
 

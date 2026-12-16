@@ -1,6 +1,7 @@
 // Placeholder look for everything drawn with Graphics.RenderMeshInstanced (enemies, projectiles, orbs, blades).
 // Per instance: _InstanceColor (rgb, a unused) and _InstanceParams (x = hit flash 0..1, y = wobble phase,
-// z = wobble scale, w = unused). Vertex animation textures replace the wobble later.
+// z = wobble scale, w = unused). The hit flash also squashes the mesh (_HitSquash), so hits read as impacts.
+// Vertex animation textures replace the wobble later.
 Shader "Toypocalypse/InstancedToy"
 {
     Properties
@@ -11,6 +12,7 @@ Shader "Toypocalypse/InstancedToy"
         _Emission ("Emission", Range(0, 4)) = 0
         _WobbleSpeed ("Wobble Speed", Float) = 9
         _WobbleAmount ("Wobble Amount", Range(0, 0.5)) = 0.1
+        _HitSquash ("Hit Squash", Range(0, 0.6)) = 0.3
     }
 
     SubShader
@@ -37,6 +39,7 @@ Shader "Toypocalypse/InstancedToy"
                 float _Emission;
                 float _WobbleSpeed;
                 float _WobbleAmount;
+                float _HitSquash;
             CBUFFER_END
 
             UNITY_INSTANCING_BUFFER_START(ToyProps)
@@ -71,7 +74,15 @@ Shader "Toypocalypse/InstancedToy"
                 positionOS.y *= 1.0 + wobble;
                 positionOS.xz *= 1.0 - wobble * 0.5;
 
-                output.positionCS = TransformObjectToHClip(positionOS);
+                // Squash on hit: flatter and wider while the flash fades (flash 1 = just hit). Done in world
+                // space around the ground (y = 0) and the instance origin, so the feet stay on the floor.
+                float squash = _HitSquash * saturate(instanceParams.x);
+                float3 positionWS = TransformObjectToWorld(positionOS);
+                float3 originWS = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
+                positionWS.y *= 1.0 - squash;
+                positionWS.xz = originWS.xz + (positionWS.xz - originWS.xz) * (1.0 + squash * 0.5);
+
+                output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return output;
             }

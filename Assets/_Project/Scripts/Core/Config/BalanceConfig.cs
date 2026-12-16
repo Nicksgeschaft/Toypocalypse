@@ -52,9 +52,6 @@ namespace Toypocalypse.Core
         [SerializeField, Range(10f, 90f)] private float cameraFieldOfView = 35f;
         [SerializeField, Min(0.1f)] private float cameraFollowSharpness = 12f;
 
-        [Header("Network")]
-        [SerializeField] private ushort localPort = 7777;
-
         [Header("Run")]
         [SerializeField, Min(1f), Tooltip("Seconds until the boss appears (15:00).")]
         private float runDuration = 900f;
@@ -83,6 +80,8 @@ namespace Toypocalypse.Core
         [SerializeField, Min(1)] private int maxPassiveSlots = 6;
         [SerializeField, Min(1)] private int ability1UnlockLevel = 3;
         [SerializeField, Min(1)] private int ultimateUnlockLevel = 6;
+        [SerializeField, Min(1), Tooltip("Steps in which a fading ability buff (Fully Wound) lowers the stats; fewer steps = fewer replicated stat changes.")]
+        private int abilityBuffFadeSteps = 20;
 
         [Header("Experience curve: a + b(L-1) + c(L-1)^2")]
         [SerializeField] private float xpCurveA = 10f;
@@ -130,7 +129,6 @@ namespace Toypocalypse.Core
         public int SimulationTickRate => simulationTickRate;
         public int FlowFieldRate => flowFieldRate;
         public int SnapshotRate => snapshotRate;
-        public ushort LocalPort => localPort;
 
         public int EnemyCapacity => enemyCapacity;
         public int ProjectileCapacity => projectileCapacity;
@@ -169,6 +167,7 @@ namespace Toypocalypse.Core
         public int MaxPassiveSlots => maxPassiveSlots;
         public int Ability1UnlockLevel => ability1UnlockLevel;
         public int UltimateUnlockLevel => ultimateUnlockLevel;
+        public int AbilityBuffFadeSteps => abilityBuffFadeSteps;
 
         public int MaxActiveEnemies => maxActiveEnemies;
 

@@ -17,6 +17,9 @@ namespace Toypocalypse.UI
         private const float PortraitSize = 78f;
         private const float XpLineHeight = 7f;
 
+        // Height steps of the cooldown shade; matches the resolution of the replicated status.
+        private const int CooldownSteps = 63;
+
         private readonly VisualElement root;
         private readonly HudTexts texts;
         private readonly TooltipView tooltip;
@@ -35,6 +38,9 @@ namespace Toypocalypse.UI
         private readonly VisualElement weaponRow;
         private readonly IconTile[] abilityTiles = new IconTile[HudState.AbilityCount];
         private readonly string[] abilityLockTexts = new string[HudState.AbilityCount];
+        private readonly int[] shownCooldownSteps = new int[HudState.AbilityCount];
+        private readonly int[] shownCounters = new int[HudState.AbilityCount];
+        private readonly Dictionary<int, string> counterTexts = new Dictionary<int, string>(128);
         private readonly List<IconTile> weaponTiles = new List<IconTile>(8);
         private readonly List<IconTile> passiveTiles = new List<IconTile>(8);
 
@@ -210,6 +216,8 @@ namespace Toypocalypse.UI
                 RefreshAbilityLocks(state);
             }
 
+            RefreshAbilityStatus(state);
+
             if (state.Kills != shownKills)
             {
                 shownKills = state.Kills;
@@ -277,11 +285,54 @@ namespace Toypocalypse.UI
                 }
 
                 abilityLockTexts[i] = ability.UnlockLevel > 1 ? $"Lv {ability.UnlockLevel}" : string.Empty;
+                shownCooldownSteps[i] = -1;
+                shownCounters[i] = int.MinValue;
             }
 
             FillRow(weaponRow, weaponTiles, state.Weapons, state.WeaponSlots, WeaponTileSize, 18f, UiStyle.Weapon, true);
             FillRow(passiveRow, passiveTiles, state.Passives, state.PassiveSlots, PassiveTileSize, 13f, UiStyle.Passive, false);
             tooltip.Hide();
+        }
+
+        /// <summary>Cooldown shade, counter and highlight; restyles a tile only when its shown value changes.</summary>
+        private void RefreshAbilityStatus(HudState state)
+        {
+            for (int i = 0; i < abilityTiles.Length; i++)
+            {
+                HudAbility ability = state.Abilities[i];
+                if (!ability.Exists)
+                {
+                    continue;
+                }
+
+                int step = Mathf.CeilToInt(Mathf.Clamp01(ability.Cooldown) * CooldownSteps);
+                if (step != shownCooldownSteps[i])
+                {
+                    shownCooldownSteps[i] = step;
+                    abilityTiles[i].SetCooldown((float)step / CooldownSteps);
+                }
+
+                if (ability.Counter != shownCounters[i])
+                {
+                    shownCounters[i] = ability.Counter;
+                    abilityTiles[i].SetCounter(ability.Counter >= 0 ? CounterText(ability.Counter) : null);
+                }
+
+                // The tile only restyles when the highlight actually changes.
+                abilityTiles[i].SetHighlight(ability.Charging || ability.Active > 0f);
+            }
+        }
+
+        /// <summary>Number texts are built once per value, so counting kills does not allocate every frame.</summary>
+        private string CounterText(int value)
+        {
+            if (!counterTexts.TryGetValue(value, out string text))
+            {
+                text = value.ToString();
+                counterTexts.Add(value, text);
+            }
+
+            return text;
         }
 
         private void RefreshAbilityLocks(HudState state)

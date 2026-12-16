@@ -43,3 +43,7 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 .DS_Store
 Thumbs.db
+
+# Blender build scripts: Python cache and Blender backup files
+__pycache__/
+*.blend1

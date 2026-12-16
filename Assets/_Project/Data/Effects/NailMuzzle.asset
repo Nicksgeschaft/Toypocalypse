@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4a4bb08cde76134c9943ff45ac2562c, type: 3}
+  m_Name: NailMuzzle
+  m_EditorClassIdentifier: Toypocalypse.Core::Toypocalypse.Core.EffectDefinition
+  mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  material: {fileID: 2100000, guid: 79f22eb16be529e4a93a8f6cb6800348, type: 2}
+  colors:
+  - {r: 3, g: 2.4, b: 0.6, a: 1}
+  - {r: 0.6, g: 2.5, b: 3, a: 1}
+  tintStrength: 0
+  shape: {x: 0.05, y: 0.05, z: 0.05}
+  startSize: 1
+  endSize: 0
+  fadeStart: 0.2
+  stretch: 0.5
+  spin: 0
+  count: {x: 3, y: 4}
+  lifetime: {x: 0.06, y: 0.11}
+  speed: {x: 4, y: 8}
+  upSpeed: {x: 0, y: 0.6}
+  cone: 40
+  height: 0.7
+  spawnRadius: 0.02
+  gravity: 0
+  drag: 6
+  collideWithFloor: 0
+  maxAlive: 200
+  children: []

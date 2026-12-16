@@ -14,6 +14,8 @@ namespace Toypocalypse.Player
         private readonly InputAction aimStick;
         private readonly InputAction toggleAutoAim;
         private readonly InputAction toggleAutoWalk;
+        private readonly InputAction ability1;
+        private readonly InputAction ultimate;
 
         public PlayerInputReader(InputActionAsset controls)
         {
@@ -28,6 +30,8 @@ namespace Toypocalypse.Player
             aimStick = map.FindAction("AimStick", true);
             toggleAutoAim = map.FindAction("ToggleAutoAim", true);
             toggleAutoWalk = map.FindAction("ToggleAutoWalk", true);
+            ability1 = map.FindAction("Ability1", true);
+            ultimate = map.FindAction("Ultimate", true);
         }
 
         public Vector2 Move => Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
@@ -35,6 +39,10 @@ namespace Toypocalypse.Player
         public bool AutoAimToggled => toggleAutoAim.WasPressedThisFrame();
 
         public bool AutoWalkToggled => toggleAutoWalk.WasPressedThisFrame();
+
+        public bool Ability1Pressed => ability1.WasPressedThisFrame();
+
+        public bool UltimatePressed => ultimate.WasPressedThisFrame();
 
         /// <summary>Stick aim if the stick is pushed, otherwise the pointer position on screen.</summary>
         public bool TryGetStickAim(out Vector2 direction)

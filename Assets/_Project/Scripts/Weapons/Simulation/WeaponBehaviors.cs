@@ -6,7 +6,7 @@ namespace Toypocalypse.Weapons
     /// <summary>
     /// Volley (Nail Volley and similar): after each cooldown fires a burst of Count volleys, Interval seconds
     /// apart. The direction is fixed when the burst starts, so its shots fly as one line; the next burst aims
-    /// anew. Each volley is 1 + projectile count shots, Spread degrees apart. Aim-following weapons shoot where
+    /// anew. Each volley is one shot; projectile count adds volleys to the burst. Aim-following weapons shoot where
     /// the player aims (or at the nearest enemy with auto-aim); others shoot at the nearest enemy in range.
     /// </summary>
     public sealed class VolleyBehavior : IWeaponBehavior
@@ -47,7 +47,7 @@ namespace Toypocalypse.Weapons
             weapon.BurstDirection = burstDirection;
             weapon.Cooldown = CombatMath.Cooldown(values.Cooldown, owner.Stats.Haste);
             FireVolley(weapon, values, owner, world, burstDirection, range);
-            weapon.PendingShots = math.max(1, values.Count) - 1;
+            weapon.PendingShots = math.max(1, values.Count) + (int)math.max(0f, owner.Stats.ProjectileCount) - 1;
             weapon.ShotTimer = values.Interval;
         }
 
@@ -78,34 +78,41 @@ namespace Toypocalypse.Weapons
         private static void FireVolley(WeaponInstance weapon, in WeaponLevel values, in WeaponOwner owner, WeaponWorld world, float2 direction, float range)
         {
             StatValues stats = owner.Stats;
-            int shots = 1 + (int)math.max(0f, stats.ProjectileCount);
-            float spread = math.radians(values.Spread);
-            float firstAngle = -spread * (shots - 1) * 0.5f;
             float speed = Units.SwarmToMeters(values.Speed);
             float radius = Units.SwarmToMeters(values.Area) * stats.AreaSize;
 
-            for (int s = 0; s < shots; s++)
-            {
-                float angle = firstAngle + spread * s;
-                float sin = math.sin(angle);
-                float cos = math.cos(angle);
-                float2 shotDirection = new float2(direction.x * cos - direction.y * sin, direction.x * sin + direction.y * cos);
+            // Piercing nails (Rapid Nailer: 8 + 40 %) deal reduced damage to every target after the first.
+            bool reducedFollow = values.PierceDamageShare > 0f || values.PierceDamageFlat > 0f;
+            float followDamage = reducedFollow
+                ? CombatMath.OutgoingDamage(values.PierceDamageFlat + values.PierceDamageShare * values.Damage, stats.Damage)
+                : 0f;
 
-                world.Projectiles.Spawn(new ProjectileSpawn
+            if (world.Events != null)
+            {
+                world.Events.Shots.Add(new ShotEvent
                 {
-                    Position = owner.Position + shotDirection * radius,
-                    Velocity = shotDirection * speed,
-                    Range = range,
-                    Damage = CombatMath.OutgoingDamage(values.Damage, stats.Damage),
-                    Radius = radius,
-                    CritChance = stats.CritChance,
-                    CritDamage = stats.CritDamage,
-                    Knockback = Units.SwarmToMeters(values.Knockback),
-                    Pierce = values.Pierce,
+                    Position = owner.Position,
+                    Direction = direction,
+                    Source = weapon.Visual,
                     Owner = (byte)owner.PlayerIndex,
-                    Visual = weapon.Visual,
                 });
             }
+
+            world.Projectiles.Spawn(new ProjectileSpawn
+            {
+                Position = owner.Position + direction * radius,
+                Velocity = direction * speed,
+                Range = range,
+                Damage = CombatMath.OutgoingDamage(values.Damage, stats.Damage),
+                Radius = radius,
+                CritChance = stats.CritChance,
+                CritDamage = stats.CritDamage,
+                Knockback = Units.SwarmToMeters(values.Knockback),
+                Pierce = values.Pierce,
+                Owner = (byte)owner.PlayerIndex,
+                Visual = weapon.Visual,
+                FollowDamage = followDamage,
+            });
         }
     }
 

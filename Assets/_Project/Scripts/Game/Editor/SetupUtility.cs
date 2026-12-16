@@ -10,6 +10,7 @@ namespace Toypocalypse.Game.Editor
     public static class SetupUtility
     {
         public const string InstancedShaderName = "Toypocalypse/InstancedToy";
+        public const string EffectShaderName = "Toypocalypse/InstancedEffect";
         public const string LitShaderName = "Universal Render Pipeline/Lit";
 
         public static void EnsureFolder(string path)
@@ -71,6 +72,34 @@ namespace Toypocalypse.Game.Editor
             material.SetColor("_BaseColor", color);
             material.SetFloat("_Emission", emission);
             material.SetFloat("_WobbleAmount", wobble);
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        /// <summary>
+        /// Material for instanced particles and trails (InstancedEffect shader). Additive glows and adds up;
+        /// otherwise the material is alpha blended (solid pieces like stuffing and confetti).
+        /// </summary>
+        public static Material EffectMaterial(string path, bool additive, float brightness, float shading)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+            {
+                return material;
+            }
+
+            Shader shader = Shader.Find(EffectShaderName);
+            if (shader == null)
+            {
+                throw new InvalidOperationException($"Shader '{EffectShaderName}' not found.");
+            }
+
+            material = new Material(shader) { enableInstancing = true, renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent };
+            material.SetColor("_BaseColor", Color.white);
+            material.SetFloat("_Emission", brightness);
+            material.SetFloat("_Shading", shading);
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
             AssetDatabase.CreateAsset(material, path);
             return material;
         }

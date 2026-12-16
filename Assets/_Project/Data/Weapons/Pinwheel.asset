@@ -87,5 +87,19 @@ MonoBehaviour:
   projectileMaterial: {fileID: 2100000, guid: 077c10d341c5d3a478dc6d829bc24d64, type: 2}
   projectileScale: {x: 0.7, y: 0.08, z: 0.22}
   projectileHeight: 0.6
+  projectileBundle:
+    Count: 0
+    LaneOffset: 0
+    Spacing: 0
+    Jitter: 0
+    Tints: []
+  bladeTrail:
+    Count: 3
+    TimeStep: 0.035
+    Alpha: 0.2
+    Material: {fileID: 2100000, guid: 5b2ff9beba52a8d45b74018a21a4e327, type: 2}
+  impactEffect: {fileID: 11400000, guid: f69eff5c10a05094c82283ff75945138, type: 2}
+  muzzleEffect: {fileID: 0}
+  muzzleOffset: 0.45
   evolution: {fileID: 0}
   evolutionPassive: {fileID: 11400000, guid: c7332fde08ff72245ba87db36d6b724a, type: 2}

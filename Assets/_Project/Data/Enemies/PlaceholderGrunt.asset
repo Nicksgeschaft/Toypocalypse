@@ -15,6 +15,7 @@ MonoBehaviour:
   id: enemy.placeholder_grunt
   displayName: Glitch Grunt
   description: Placeholder enemy until the real cast is designed.
+  icon: {fileID: 0}
   role: 0
   health: 40
   damage: 10
@@ -27,3 +28,5 @@ MonoBehaviour:
   mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
   material: {fileID: 2100000, guid: 008600bea4159004fbac10ba78e2736c, type: 2}
   visualScale: 1
+  deathEffect: {fileID: 11400000, guid: 7295301437795b24c9065acdda808429, type: 2}
+  effectColor: {r: 0.62, g: 0.37999994, b: 0.95, a: 1}

@@ -1,3 +1,4 @@
+using Toypocalypse.Core;
 using Unity.Mathematics;
 
 namespace Toypocalypse.Enemies
@@ -29,16 +30,23 @@ namespace Toypocalypse.Enemies
 
     public static class EnemyHitFlags
     {
-        public const byte Crit = 1;
+        public const byte Crit = CombatFlags.Crit;
+        public const byte TrueDamage = CombatFlags.TrueDamage;
     }
 
-    /// <summary>Damage for one enemy, collected from all weapons during a tick and applied at once.</summary>
+    /// <summary>
+    /// Damage for one enemy, collected from all weapons during a tick and applied at once. Direction, Source
+    /// (weapon visual index) and Owner (player index) only feed the presentation (impact effects, teammate fade).
+    /// </summary>
     public struct EnemyHit
     {
         public int Enemy;
         public float Damage;
         public float2 Knockback;
+        public float2 Direction;
         public byte Flags;
+        public byte Source;
+        public byte Owner;
     }
 
     /// <summary>Melee hit of an enemy on a player.</summary>
@@ -48,19 +56,17 @@ namespace Toypocalypse.Enemies
         public float Damage;
     }
 
+    /// <summary>
+    /// An enemy died this tick. Direction is the push of the killing hit (presentation only); Owner is the player
+    /// whose hit killed it (kill counters such as Rivet's passive), CombatSource.None if unknown.
+    /// </summary>
     public struct EnemyDeath
     {
         public float2 Position;
+        public float2 Direction;
         public byte TypeIndex;
         public byte Tier;
-    }
-
-    /// <summary>Applied damage for damage numbers and hit effects.</summary>
-    public struct HitReport
-    {
-        public float2 Position;
-        public float Amount;
-        public byte Flags;
+        public byte Owner;
     }
 
     /// <summary>Value description of a uniform grid over the level (spatial hash, flowfield, obstacles).</summary>

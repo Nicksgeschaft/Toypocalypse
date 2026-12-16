@@ -4,16 +4,35 @@ namespace Toypocalypse.Player
 {
     /// <summary>
     /// Local top-down camera: fixed pitch (GDD about 55 degrees), fixed rotation, distance chosen so that the
-    /// configured width of ground is visible at the target. Follows the target smoothly.
+    /// configured width of ground is visible at the target. Follows the target smoothly. Shake uses a trauma
+    /// value (0..1): hits add trauma, it decays over time, and the offset grows with trauma squared, so small
+    /// hits stay subtle. The shake is added on top of the follow position and never moves the follow itself.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class CameraRig : MonoBehaviour
     {
+        // Two noise rows far apart, so horizontal and vertical shake do not move together.
+        private const float NoiseRowX = 17.3f;
+        private const float NoiseRowY = 91.7f;
+
         private Camera viewCamera;
         private Transform target;
         private float pitch;
         private float viewWidth;
         private float sharpness;
+        private Vector3 followPosition;
+
+        private float trauma;
+        private float shakeMaxOffset;
+        private float shakeDecay;
+        private float shakeFrequency;
+        private float noiseTime;
+
+        /// <summary>Current shake strength 0..1.</summary>
+        public float Trauma => trauma;
+
+        /// <summary>Switch for an options menu (motion sensitivity). Off = trauma is ignored.</summary>
+        public bool ShakeEnabled { get; set; } = true;
 
         public void Configure(Transform followTarget, float pitchDegrees, float visibleWidth, float fieldOfView, float followSharpness)
         {
@@ -26,11 +45,28 @@ namespace Toypocalypse.Player
             SnapToTarget();
         }
 
+        public void ConfigureShake(float maxOffset, float decayPerSecond, float frequency)
+        {
+            shakeMaxOffset = maxOffset;
+            shakeDecay = decayPerSecond;
+            shakeFrequency = frequency;
+        }
+
+        public void AddTrauma(float amount)
+        {
+            if (ShakeEnabled && amount > 0f)
+            {
+                trauma = Mathf.Clamp01(trauma + amount);
+            }
+        }
+
         public void SnapToTarget()
         {
             if (target != null)
             {
-                transform.SetPositionAndRotation(DesiredPosition(), Quaternion.Euler(pitch, 0f, 0f));
+                followPosition = DesiredPosition();
+                trauma = 0f;
+                transform.SetPositionAndRotation(followPosition, Quaternion.Euler(pitch, 0f, 0f));
             }
         }
 
@@ -41,10 +77,23 @@ namespace Toypocalypse.Player
                 return;
             }
 
-            float blend = 1f - Mathf.Exp(-sharpness * Time.unscaledDeltaTime);
-            transform.SetPositionAndRotation(
-                Vector3.Lerp(transform.position, DesiredPosition(), blend),
-                Quaternion.Euler(pitch, 0f, 0f));
+            float deltaTime = Time.unscaledDeltaTime;
+            float blend = 1f - Mathf.Exp(-sharpness * deltaTime);
+            followPosition = Vector3.Lerp(followPosition, DesiredPosition(), blend);
+            Quaternion rotation = Quaternion.Euler(pitch, 0f, 0f);
+
+            Vector3 offset = Vector3.zero;
+            if (trauma > 0f)
+            {
+                noiseTime += deltaTime * shakeFrequency;
+                float strength = trauma * trauma * shakeMaxOffset;
+                float x = Mathf.PerlinNoise(NoiseRowX, noiseTime) * 2f - 1f;
+                float y = Mathf.PerlinNoise(NoiseRowY, noiseTime) * 2f - 1f;
+                offset = rotation * new Vector3(x * strength, y * strength, 0f);
+                trauma = Mathf.Max(0f, trauma - shakeDecay * deltaTime);
+            }
+
+            transform.SetPositionAndRotation(followPosition + offset, rotation);
         }
 
         private Vector3 DesiredPosition()

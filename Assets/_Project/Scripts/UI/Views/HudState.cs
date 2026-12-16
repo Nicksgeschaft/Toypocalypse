@@ -31,6 +31,20 @@ namespace Toypocalypse.UI
 
         /// <summary>Player level that unlocks it; 0 or 1 means always available.</summary>
         public int UnlockLevel;
+
+        // Live values, refreshed every frame from the replicated ability status.
+
+        /// <summary>Cooldown left, 0 = ready, 1 = just used.</summary>
+        public float Cooldown;
+
+        /// <summary>True while it charges up before firing.</summary>
+        public bool Charging;
+
+        /// <summary>Running effect left (passive buff), 0 = off.</summary>
+        public float Active;
+
+        /// <summary>Number shown in the corner (kills towards the passive), below 0 = none.</summary>
+        public int Counter;
     }
 
     /// <summary>One line of the stats overlay, already formatted.</summary>

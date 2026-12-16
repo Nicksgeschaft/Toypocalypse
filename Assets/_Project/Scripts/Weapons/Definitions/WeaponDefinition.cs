@@ -88,6 +88,12 @@ namespace Toypocalypse.Weapons
         [Tooltip("Enemies a projectile passes through. -1 = unlimited.")]
         public int Pierce;
 
+        [Tooltip("Damage on every target after the first, as a share of Damage. Used with PierceDamageFlat; both 0 = full damage on every target.")]
+        public float PierceDamageShare;
+
+        [Tooltip("Flat damage added to PierceDamageShare on every target after the first.")]
+        public float PierceDamageFlat;
+
         [Tooltip("Seconds between shots of a volley, or between hits on the same enemy for orbits and zones.")]
         public float Interval;
 
@@ -130,14 +136,38 @@ namespace Toypocalypse.Weapons
         public float SideExtent => DrawCount > 1 ? LaneOffset * 0.5f + Jitter : 0f;
     }
 
+    /// <summary>
+    /// Afterimages behind orbiting blades, drawn with an effect material so the spin reads as a motion smear.
+    /// Purely visual. Count 0 = off.
+    /// </summary>
+    [Serializable]
+    public struct BladeTrail
+    {
+        [Tooltip("Afterimages per blade. 0 = no trail.")]
+        public int Count;
+
+        [Tooltip("Seconds between afterimages along the blade's path.")]
+        public float TimeStep;
+
+        [Tooltip("Opacity of the first afterimage; the others fade towards 0.")]
+        [Range(0f, 1f)]
+        public float Alpha;
+
+        [Tooltip("Effect material (Toypocalypse/InstancedEffect, usually additive) for the afterimages.")]
+        public Material Material;
+    }
+
     /// <summary>A weapon or a weapon evolution, with its values for each level.</summary>
     [CreateAssetMenu(menuName = "Toypocalypse/Content/Weapon", fileName = "Weapon")]
-    public sealed class WeaponDefinition : ContentDefinition
+    public sealed class WeaponDefinition : ContentDefinition, IProjectileLook
     {
         public const int MaxLevel = 5;
 
         /// <summary>Upper limit for ProjectileBundle.Count: the particle budget per weapon (GDD: readability).</summary>
         public const int MaxBundleCount = 6;
+
+        /// <summary>Upper limit for BladeTrail.Count (draw cost per blade).</summary>
+        public const int MaxTrailCount = 6;
 
         [SerializeField] private WeaponBehaviorKind behavior;
 
@@ -174,6 +204,25 @@ namespace Toypocalypse.Weapons
         [SerializeField, Tooltip("Draws each projectile as a bundle of tracers. Visual only.")]
         private ProjectileBundle projectileBundle;
 
+        [SerializeField, Tooltip("Afterimages behind orbiting blades. Visual only.")]
+        private BladeTrail bladeTrail;
+
+        [Header("Effects")]
+        [SerializeField, Tooltip("Spawned where this weapon hits an enemy.")]
+        private EffectDefinition impactEffect;
+
+        [SerializeField, Tooltip("Spawned in front of the owner when a volley fires.")]
+        private EffectDefinition muzzleEffect;
+
+        [SerializeField, Min(0f), Tooltip("Meters in front of the owner where the muzzle effect appears.")]
+        private float muzzleOffset = 0.45f;
+
+        [SerializeField, Tooltip("Spawned behind every flying projectile.")]
+        private EffectDefinition trailEffect;
+
+        [SerializeField, Min(0.01f), Tooltip("Seconds between two trail spawns per projectile.")]
+        private float trailInterval = 0.05f;
+
         [Header("Evolution")]
         [SerializeField] private WeaponDefinition evolution;
         [SerializeField] private PassiveDefinition evolutionPassive;
@@ -191,6 +240,21 @@ namespace Toypocalypse.Weapons
         public Vector3 ProjectileScale => projectileScale;
         public float ProjectileHeight => projectileHeight;
         public ProjectileBundle ProjectileBundle => projectileBundle;
+        public BladeTrail BladeTrail => bladeTrail;
+        public EffectDefinition ImpactEffect => impactEffect;
+        public EffectDefinition MuzzleEffect => muzzleEffect;
+        public float MuzzleOffset => muzzleOffset;
+        public EffectDefinition TrailEffect => trailEffect;
+        public float TrailInterval => trailInterval;
+
+        // Weapons do not charge up or explode yet; the members exist for the shared look interface.
+        public string LookName => name;
+        public EffectDefinition CastEffect => null;
+        public EffectDefinition BlastEffect => null;
+        public float BlastShake => 0f;
+
+        /// <summary>Signature weapons (and their evolutions) are held by the character; others fire on their own.</summary>
+        public OwnerGesture Gesture => isSignature ? OwnerGesture.Attack : OwnerGesture.None;
 
         /// <summary>Number of levels: 5 for a weapon, 1 for an evolution.</summary>
         public int LevelCount => levels?.Length ?? 0;
@@ -247,6 +311,11 @@ namespace Toypocalypse.Weapons
                 {
                     errors.Add($"Level {i + 1} has a negative cooldown or damage.");
                 }
+
+                if (levels[i].PierceDamageShare < 0f || levels[i].PierceDamageFlat < 0f)
+                {
+                    errors.Add($"Level {i + 1} has negative pierce damage.");
+                }
             }
 
             ProjectileBundle bundle = projectileBundle;
@@ -273,6 +342,39 @@ namespace Toypocalypse.Weapons
                         break;
                     }
                 }
+            }
+
+            BladeTrail trail = bladeTrail;
+            if (trail.Count < 0 || trail.Count > MaxTrailCount)
+            {
+                errors.Add($"Blade trail count must be between 0 and {MaxTrailCount}.");
+            }
+            else if (trail.Count > 0)
+            {
+                if (trail.TimeStep <= 0f)
+                {
+                    errors.Add("Blade trail time step must be above 0.");
+                }
+
+                if (trail.Material == null || !trail.Material.enableInstancing)
+                {
+                    errors.Add("Blade trail needs a material with GPU instancing enabled.");
+                }
+            }
+
+            if (impactEffect != null)
+            {
+                impactEffect.CollectValidationErrors(errors);
+            }
+
+            if (muzzleEffect != null)
+            {
+                muzzleEffect.CollectValidationErrors(errors);
+            }
+
+            if (trailEffect != null)
+            {
+                trailEffect.CollectValidationErrors(errors);
             }
         }
     }

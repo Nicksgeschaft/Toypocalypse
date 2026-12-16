@@ -16,6 +16,8 @@ namespace Toypocalypse.UI
         private static readonly Color EmptyBackground = new Color(0f, 0f, 0f, 0.35f);
         private static readonly Color LockShade = new Color(0.02f, 0.02f, 0.05f, 0.7f);
         private static readonly Color PipStrip = new Color(0f, 0f, 0f, 0.55f);
+        private static readonly Color CooldownShade = new Color(0.02f, 0.02f, 0.06f, 0.72f);
+        private static readonly Color CounterBackground = new Color(0f, 0f, 0f, 0.6f);
 
         private readonly VisualElement frame;
         private readonly VisualElement image;
@@ -24,7 +26,12 @@ namespace Toypocalypse.UI
         private readonly VisualElement[] pips = new VisualElement[MaxPips];
         private readonly VisualElement lockShade;
         private readonly Label lockLabel;
+        private readonly VisualElement cooldownShade;
+        private readonly Label counterLabel;
         private Color accent = UiStyle.Neutral;
+        private Color borderColor = UiStyle.Neutral;
+        private float borderWidth = 2f;
+        private bool highlighted;
 
         public IconTile(float size, float fontSize)
         {
@@ -78,6 +85,28 @@ namespace Toypocalypse.UI
                 pipRow.Add(pip);
             }
 
+            // Darkens from the top; its height is the cooldown left, so it shrinks towards ready.
+            cooldownShade = new VisualElement();
+            cooldownShade.style.position = Position.Absolute;
+            cooldownShade.style.left = 0f;
+            cooldownShade.style.right = 0f;
+            cooldownShade.style.top = 0f;
+            cooldownShade.style.height = Length.Percent(0f);
+            cooldownShade.style.backgroundColor = CooldownShade;
+            cooldownShade.pickingMode = PickingMode.Ignore;
+            frame.Add(cooldownShade);
+
+            counterLabel = UiStyle.Label(string.Empty, Mathf.Max(10f, fontSize * 0.7f), UiStyle.Text, FontStyle.Bold);
+            counterLabel.style.position = Position.Absolute;
+            counterLabel.style.right = 1f;
+            counterLabel.style.top = 1f;
+            counterLabel.style.paddingLeft = 2f;
+            counterLabel.style.paddingRight = 2f;
+            counterLabel.style.backgroundColor = CounterBackground;
+            counterLabel.style.display = DisplayStyle.None;
+            UiStyle.SetRadius(counterLabel, 3f);
+            frame.Add(counterLabel);
+
             lockShade = UiStyle.FullScreen(PickingMode.Ignore);
             lockShade.style.backgroundColor = LockShade;
             lockShade.style.alignItems = Align.Center;
@@ -96,7 +125,9 @@ namespace Toypocalypse.UI
         {
             accent = accentColor;
             frame.style.backgroundColor = UiStyle.PanelLight;
-            UiStyle.SetBorder(frame, emphasized ? 3f : 2f, emphasized ? UiStyle.Accent : accentColor);
+            borderWidth = emphasized ? 3f : 2f;
+            borderColor = emphasized ? UiStyle.Accent : accentColor;
+            ApplyBorder();
 
             if (icon != null)
             {
@@ -122,6 +153,37 @@ namespace Toypocalypse.UI
             }
         }
 
+        /// <summary>Darkens the share of the tile that is still cooling down (0 = ready, 1 = just used).</summary>
+        public void SetCooldown(float fraction)
+        {
+            cooldownShade.style.height = Length.Percent(Mathf.Clamp01(fraction) * 100f);
+        }
+
+        /// <summary>Small number in the corner; null or empty hides it.</summary>
+        public void SetCounter(string text)
+        {
+            bool show = !string.IsNullOrEmpty(text);
+            counterLabel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            counterLabel.text = show ? text : string.Empty;
+        }
+
+        /// <summary>Glowing border while something runs (a buff, a charge-up).</summary>
+        public void SetHighlight(bool on)
+        {
+            if (highlighted == on)
+            {
+                return;
+            }
+
+            highlighted = on;
+            ApplyBorder();
+        }
+
+        private void ApplyBorder()
+        {
+            UiStyle.SetBorder(frame, highlighted ? borderWidth + 1f : borderWidth, highlighted ? UiStyle.Accent : borderColor);
+        }
+
         public void SetLocked(bool locked, string text)
         {
             lockShade.style.display = locked ? DisplayStyle.Flex : DisplayStyle.None;
@@ -132,7 +194,12 @@ namespace Toypocalypse.UI
         public void SetEmpty()
         {
             frame.style.backgroundColor = EmptyBackground;
-            UiStyle.SetBorder(frame, 2f, EmptyBorder);
+            borderWidth = 2f;
+            borderColor = EmptyBorder;
+            highlighted = false;
+            ApplyBorder();
+            cooldownShade.style.height = Length.Percent(0f);
+            counterLabel.style.display = DisplayStyle.None;
             image.style.backgroundImage = StyleKeyword.None;
             initials.text = string.Empty;
             pipRow.style.display = DisplayStyle.None;
