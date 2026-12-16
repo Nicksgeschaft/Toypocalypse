@@ -43,11 +43,8 @@ namespace Toypocalypse.Core
 
         public void SetPaused(bool paused)
         {
+            // The accumulator is kept, so interpolation does not jump when the pause ends.
             IsPaused = paused;
-            if (paused)
-            {
-                accumulator = 0d;
-            }
         }
 
         /// <summary>

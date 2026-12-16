@@ -88,8 +88,46 @@ namespace Toypocalypse.Weapons
         [Tooltip("Enemies a projectile passes through. -1 = unlimited.")]
         public int Pierce;
 
+        [Tooltip("Seconds between shots of a volley, or between hits on the same enemy for orbits and zones.")]
+        public float Interval;
+
+        [Tooltip("Degrees between projectiles fired together.")]
+        public float Spread;
+
+        [Tooltip("Knockback speed in Swarm units per second.")]
+        public float Knockback;
+
         [Tooltip("Behavior-specific value, e.g. bonus crit chance or scaling with armor.")]
         public float Extra;
+    }
+
+    /// <summary>
+    /// How one projectile is drawn: as a bundle of several tracers, e.g. a cluster of nails. Purely visual; the
+    /// projectile still hits once with its own radius. Count 0 or 1 draws a single mesh.
+    /// </summary>
+    [Serializable]
+    public struct ProjectileBundle
+    {
+        [Tooltip("Tracers drawn per projectile. 0 or 1 = one mesh.")]
+        public int Count;
+
+        [Tooltip("Distance in meters between the two lanes the tracers alternate on. 0 = one lane.")]
+        public float LaneOffset;
+
+        [Tooltip("Distance in meters between tracers along the flight direction.")]
+        public float Spacing;
+
+        [Tooltip("Fixed irregularity in meters, so the bundle does not look like a grid.")]
+        public float Jitter;
+
+        [Tooltip("Colors the tracers cycle through (multiplied with the material color). Empty = white.")]
+        public Color[] Tints;
+
+        /// <summary>Tracers actually drawn (at least 1).</summary>
+        public int DrawCount => Count > 1 ? Count : 1;
+
+        /// <summary>Largest sideways distance of a tracer center from the flight line, in meters.</summary>
+        public float SideExtent => DrawCount > 1 ? LaneOffset * 0.5f + Jitter : 0f;
     }
 
     /// <summary>A weapon or a weapon evolution, with its values for each level.</summary>
@@ -97,6 +135,9 @@ namespace Toypocalypse.Weapons
     public sealed class WeaponDefinition : ContentDefinition
     {
         public const int MaxLevel = 5;
+
+        /// <summary>Upper limit for ProjectileBundle.Count: the particle budget per weapon (GDD: readability).</summary>
+        public const int MaxBundleCount = 6;
 
         [SerializeField] private WeaponBehaviorKind behavior;
 
@@ -117,6 +158,22 @@ namespace Toypocalypse.Weapons
 
         [SerializeField] private WeaponLevel[] levels = new WeaponLevel[MaxLevel];
 
+        [Header("Presentation")]
+        [SerializeField, Tooltip("Mesh of projectiles, blades and similar parts. Drawn instanced.")]
+        private Mesh projectileMesh;
+
+        [SerializeField, Tooltip("Must use an instancing shader (Toypocalypse/InstancedToy).")]
+        private Material projectileMaterial;
+
+        [SerializeField, Tooltip("Scale of the projectile mesh in meters (x width, y height, z length).")]
+        private Vector3 projectileScale = new Vector3(0.12f, 0.12f, 0.5f);
+
+        [SerializeField, Tooltip("Height above the ground in meters.")]
+        private float projectileHeight = 0.6f;
+
+        [SerializeField, Tooltip("Draws each projectile as a bundle of tracers. Visual only.")]
+        private ProjectileBundle projectileBundle;
+
         [Header("Evolution")]
         [SerializeField] private WeaponDefinition evolution;
         [SerializeField] private PassiveDefinition evolutionPassive;
@@ -129,6 +186,11 @@ namespace Toypocalypse.Weapons
         public bool FollowsAim => followsAim;
         public WeaponDefinition Evolution => evolution;
         public PassiveDefinition EvolutionPassive => evolutionPassive;
+        public Mesh ProjectileMesh => projectileMesh;
+        public Material ProjectileMaterial => projectileMaterial;
+        public Vector3 ProjectileScale => projectileScale;
+        public float ProjectileHeight => projectileHeight;
+        public ProjectileBundle ProjectileBundle => projectileBundle;
 
         /// <summary>Number of levels: 5 for a weapon, 1 for an evolution.</summary>
         public int LevelCount => levels?.Length ?? 0;
@@ -159,13 +221,24 @@ namespace Toypocalypse.Weapons
                     errors.Add("An evolution cannot evolve again.");
                 }
             }
-            else if ((evolution == null) != (evolutionPassive == null))
+            else if (evolution != null && evolutionPassive == null)
             {
-                errors.Add("Evolution and evolution passive must both be set or both be empty.");
+                // A passive without the evolved weapon is allowed: the legend and tooltips show the recipe
+                // before the evolved weapon's data exists.
+                errors.Add("An evolution needs an evolution passive.");
             }
             else if (evolution != null && !evolution.IsEvolution)
             {
                 errors.Add($"'{evolution.name}' is linked as evolution but is not marked as one.");
+            }
+
+            if (projectileMesh == null || projectileMaterial == null)
+            {
+                errors.Add("Projectile mesh and material are needed to draw the weapon.");
+            }
+            else if (!projectileMaterial.enableInstancing)
+            {
+                errors.Add($"Material '{projectileMaterial.name}' must have GPU instancing enabled.");
             }
 
             for (int i = 0; i < LevelCount; i++)
@@ -173,6 +246,32 @@ namespace Toypocalypse.Weapons
                 if (levels[i].Cooldown < 0f || levels[i].Damage < 0f)
                 {
                     errors.Add($"Level {i + 1} has a negative cooldown or damage.");
+                }
+            }
+
+            ProjectileBundle bundle = projectileBundle;
+            if (bundle.Count < 0 || bundle.Count > MaxBundleCount)
+            {
+                errors.Add($"Projectile bundle count must be between 0 and {MaxBundleCount}.");
+            }
+
+            if (bundle.LaneOffset < 0f || bundle.Spacing < 0f || bundle.Jitter < 0f)
+            {
+                errors.Add("Projectile bundle distances cannot be negative.");
+            }
+
+            if (bundle.DrawCount > 1)
+            {
+                // Tracers must stay inside the hit width, or players see nails pass through enemies they do not hit.
+                float sideReach = bundle.SideExtent + projectileScale.x * 0.5f;
+                for (int i = 0; i < LevelCount; i++)
+                {
+                    float hitRadius = Units.SwarmToMeters(levels[i].Area);
+                    if (sideReach > hitRadius)
+                    {
+                        errors.Add($"Level {i + 1}: the projectile bundle is {sideReach:0.00} m wide to each side, more than the hit radius of {hitRadius:0.00} m.");
+                        break;
+                    }
                 }
             }
         }

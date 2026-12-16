@@ -15,4 +15,9 @@ MonoBehaviour:
   contentDatabase: {fileID: 11400000, guid: 86b2d4d653616ab41a239f1df6ded037, type: 2}
   balance: {fileID: 11400000, guid: a8a8101c954b1e446b5ade16e852b7fa, type: 2}
   controls: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  runSceneName: Run
+  presentation: {fileID: 11400000, guid: 724a3e61c18d30548b5bb65512a8a49a, type: 2}
+  panelSettings: {fileID: 11400000, guid: b884a49e25edede4d951620ca49f9a3f, type: 2}
+  playerPrefab: {fileID: 7076358587516951776, guid: 64792d9987c3d2b4e9314f63e7a46197, type: 3}
+  startLevel: {fileID: 11400000, guid: dfce134c380fa2a4ca2780227d738663, type: 2}
+  startCharacter: {fileID: 11400000, guid: 842ec8f601cd36444b3bb3ca73fd747c, type: 2}
+  startDifficulty: {fileID: 11400000, guid: 412b557d86f18dc459c4c30349a453f3, type: 2}

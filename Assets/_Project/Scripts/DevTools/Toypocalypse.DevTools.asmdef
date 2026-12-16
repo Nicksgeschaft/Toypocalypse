@@ -8,7 +8,9 @@
         "Toypocalypse.Weapons",
         "Toypocalypse.Player",
         "Toypocalypse.Game",
-        "Toypocalypse.UI"
+        "Toypocalypse.UI",
+        "Unity.InputSystem",
+        "Unity.Netcode.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46a2ee4fa0b7f364591f37bc251d5d68, type: 3}
+  m_Name: PlaceholderBrute
+  m_EditorClassIdentifier: Toypocalypse.Enemies::Toypocalypse.Enemies.EnemyDefinition
+  id: enemy.placeholder_brute
+  displayName: Glitch Brute
+  description: Placeholder enemy until the real cast is designed.
+  role: 2
+  health: 120
+  damage: 15
+  attackInterval: 1.2
+  attackRange: 0
+  armor: 0
+  moveSpeed: 2.2
+  radius: 0.55
+  ignoresStructures: 0
+  mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  material: {fileID: 2100000, guid: c88683fef4f14da49b054210f821ef45, type: 2}
+  visualScale: 1

@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 802ca0d839b82c84a9366b9cb7137dcc, type: 3}
+  m_Name: Pinwheel
+  m_EditorClassIdentifier: Toypocalypse.Weapons::Toypocalypse.Weapons.WeaponDefinition
+  id: weapon.pinwheel
+  displayName: Pinwheel
+  description: Spinning blades circle you and knock enemies back.
+  icon: {fileID: 0}
+  behavior: 2
+  isSignature: 0
+  isEvolution: 0
+  isCoopWeapon: 0
+  inStartPool: 1
+  followsAim: 0
+  levels:
+  - Cooldown: 7
+    Damage: 55
+    Count: 2
+    Range: 250
+    Area: 45
+    Duration: 7
+    Speed: 220
+    Pierce: -1
+    Interval: 0.5
+    Spread: 0
+    Knockback: 600
+    Extra: 0
+  - Cooldown: 7
+    Damage: 55
+    Count: 3
+    Range: 250
+    Area: 45
+    Duration: 8
+    Speed: 220
+    Pierce: -1
+    Interval: 0.5
+    Spread: 0
+    Knockback: 600
+    Extra: 0
+  - Cooldown: 7
+    Damage: 60
+    Count: 4
+    Range: 250
+    Area: 45
+    Duration: 8
+    Speed: 220
+    Pierce: -1
+    Interval: 0.5
+    Spread: 0
+    Knockback: 600
+    Extra: 0
+  - Cooldown: 7
+    Damage: 60
+    Count: 5
+    Range: 250
+    Area: 45
+    Duration: 9
+    Speed: 220
+    Pierce: -1
+    Interval: 0.5
+    Spread: 0
+    Knockback: 600
+    Extra: 0
+  - Cooldown: 7
+    Damage: 65
+    Count: 6
+    Range: 250
+    Area: 45
+    Duration: 9
+    Speed: 220
+    Pierce: -1
+    Interval: 0.5
+    Spread: 0
+    Knockback: 600
+    Extra: 0
+  projectileMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  projectileMaterial: {fileID: 2100000, guid: 077c10d341c5d3a478dc6d829bc24d64, type: 2}
+  projectileScale: {x: 0.7, y: 0.08, z: 0.22}
+  projectileHeight: 0.6
+  evolution: {fileID: 0}
+  evolutionPassive: {fileID: 11400000, guid: c7332fde08ff72245ba87db36d6b724a, type: 2}

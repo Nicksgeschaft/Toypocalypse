@@ -30,8 +30,8 @@ docs/        Design-Notizen
 
 ## Roadmap
 
-- [ ] M0 Fundament: Repo, GDD, Unity-Projekt
-- [ ] M1 Solo-Prototyp: Bewegung, 2 Waffen, Horde, EP, Level-up
+- [x] M0 Fundament: Repo, GDD, Unity-Projekt
+- [x] M1 Solo-Prototyp: Bewegung, 2 Waffen, Horde, EP, Level-up, HUD
 - [ ] M2 Netzwerk-Prototyp: Lobby, 2–4 Spieler, Wiederbeleben
 - [ ] M3 Vertical Slice Kinderzimmer
 - [ ] M4 Koop-Ausbau: Kombos, Geschenke, Koop-Waffen

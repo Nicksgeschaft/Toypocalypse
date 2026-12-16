@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46a2ee4fa0b7f364591f37bc251d5d68, type: 3}
+  m_Name: PlaceholderRunner
+  m_EditorClassIdentifier: Toypocalypse.Enemies::Toypocalypse.Enemies.EnemyDefinition
+  id: enemy.placeholder_runner
+  displayName: Glitch Runner
+  description: Placeholder enemy until the real cast is designed.
+  role: 1
+  health: 25
+  damage: 8
+  attackInterval: 1
+  attackRange: 0
+  armor: 0
+  moveSpeed: 3.3
+  radius: 0.3
+  ignoresStructures: 0
+  mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+  material: {fileID: 2100000, guid: dd6c91ba84155bf47934acf32ffe047b, type: 2}
+  visualScale: 1

@@ -6,21 +6,26 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+using static Toypocalypse.Game.Editor.SetupUtility;
 
 namespace Toypocalypse.Game.Editor
 {
     /// <summary>
-    /// One-click project setup: creates the config assets, the difficulties, the Boot and Run scenes
-    /// and the build scene list. Safe to run again; existing assets and scenes are kept.
+    /// One-click project setup: config assets, difficulties, M1 content, materials, player prefab, UI panel
+    /// settings, the Boot and Kid's Room scenes and the build scene list. Safe to run again: existing assets and
+    /// scenes are kept, only missing references are filled in.
     /// </summary>
     public static class ProjectSetup
     {
         public const string BootScenePath = "Assets/_Project/Scenes/Boot.unity";
-        public const string RunScenePath = "Assets/_Project/Scenes/Run.unity";
 
+        private const string ObsoleteRunScenePath = "Assets/_Project/Scenes/Run.unity";
         private const string ConfigFolder = "Assets/_Project/Data/Config";
         private const string DifficultyFolder = "Assets/_Project/Data/Difficulties";
         private const string ControlsPath = "Assets/_Project/Input/ToypocalypseControls.inputactions";
+        private const string ThemePath = "Assets/_Project/Settings/UI/ToypocalypseTheme.tss";
+        private const string PanelSettingsPath = "Assets/_Project/Settings/UI/PanelSettings.asset";
 
         [MenuItem("Toypocalypse/Setup/Set Up Project")]
         public static void SetUpProjectMenu()
@@ -44,6 +49,7 @@ namespace Toypocalypse.Game.Editor
             CreateDifficulty("Story", "difficulty.story", 0, 1f, 1f, 1f, 1f);
             CreateDifficulty("Hard", "difficulty.hard", 1, 3f, 2f, 1.5f, 1.5f);
             CreateDifficulty("Extreme", "difficulty.extreme", 2, 7f, 3f, 2f, 2.25f);
+            var story = AssetDatabase.LoadAssetAtPath<DifficultyDefinition>(DifficultyFolder + "/Story.asset");
 
             var controls = AssetDatabase.LoadAssetAtPath<InputActionAsset>(ControlsPath);
             if (controls == null)
@@ -51,29 +57,47 @@ namespace Toypocalypse.Game.Editor
                 Debug.LogError($"Project setup: controls not found at {ControlsPath}.");
             }
 
+            ContentSetup.Result content = ContentSetup.Create();
+            RunPresentationConfig presentation = CreatePresentation(content.OrbMaterial);
+            PanelSettings panel = CreatePanelSettings();
+            GameObject playerPrefab = PlayerPrefabSetup.CreateIfMissing();
+
             var gameConfig = LoadOrCreate<GameConfig>(ConfigFolder + "/GameConfig.asset");
-            if (gameConfig.ContentDatabase == null || gameConfig.Balance == null || gameConfig.Controls == null)
-            {
-                gameConfig.EditorSetup(database, balance, controls, Path.GetFileNameWithoutExtension(RunScenePath));
-                EditorUtility.SetDirty(gameConfig);
-            }
+            gameConfig.EditorSetup(
+                gameConfig.ContentDatabase != null ? gameConfig.ContentDatabase : database,
+                gameConfig.Balance != null ? gameConfig.Balance : balance,
+                gameConfig.Controls != null ? gameConfig.Controls : controls,
+                gameConfig.Presentation != null ? gameConfig.Presentation : presentation,
+                gameConfig.PanelSettings != null ? gameConfig.PanelSettings : panel,
+                gameConfig.PlayerPrefab != null ? gameConfig.PlayerPrefab : playerPrefab,
+                gameConfig.StartLevel != null ? gameConfig.StartLevel : content.KidsRoom,
+                gameConfig.StartCharacter != null ? gameConfig.StartCharacter : content.Rivet,
+                gameConfig.StartDifficulty != null ? gameConfig.StartDifficulty : story);
+            EditorUtility.SetDirty(gameConfig);
 
             AssetDatabase.SaveAssets();
             ContentTools.RebuildDatabase();
 
+            LevelSetup.CreateKidsRoomIfMissing(content.KidsRoom, content.KidsRoomGrid);
             CreateBootSceneIfMissing(gameConfig);
-            CreateRunSceneIfMissing();
+
+            if (File.Exists(ObsoleteRunScenePath))
+            {
+                AssetDatabase.DeleteAsset(ObsoleteRunScenePath);
+            }
 
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(BootScenePath, true),
-                new EditorBuildSettingsScene(RunScenePath, true),
+                new EditorBuildSettingsScene(LevelSetup.KidsRoomScenePath, true),
             };
 
+            AssetDatabase.SaveAssets();
+            ContentTools.ValidateAll(true);
             PlayModeStartScene.Apply();
             EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Single);
 
-            Debug.Log("Project setup done. Press Play: Boot starts a local host session and loads the Run scene.");
+            Debug.Log("Project setup done. Press Play: Boot starts a local host session and loads the Kid's Room.");
         }
 
         private static void CreateDifficulty(string assetName, string id, int order, float health, float attack, float ability, float gold)
@@ -90,6 +114,39 @@ namespace Toypocalypse.Game.Editor
             AssetDatabase.CreateAsset(difficulty, path);
         }
 
+        private static RunPresentationConfig CreatePresentation(Material orbMaterial)
+        {
+            var presentation = LoadOrCreate<RunPresentationConfig>(ConfigFolder + "/RunPresentation.asset", out bool created);
+            if (created || presentation.OrbMesh == null || presentation.OrbMaterial == null)
+            {
+                presentation.EditorSetOrb(BuiltinMesh(PrimitiveType.Cube), orbMaterial);
+                EditorUtility.SetDirty(presentation);
+            }
+
+            return presentation;
+        }
+
+        private static PanelSettings CreatePanelSettings()
+        {
+            var panel = LoadOrCreate<PanelSettings>(PanelSettingsPath, out bool created);
+            if (created)
+            {
+                panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
+                panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+                panel.referenceResolution = new Vector2Int(1920, 1080);
+                panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+                panel.match = 0.5f;
+                EditorUtility.SetDirty(panel);
+            }
+
+            if (panel.themeStyleSheet == null)
+            {
+                Debug.LogWarning($"Project setup: UI theme not found at {ThemePath}; UI controls are unstyled.");
+            }
+
+            return panel;
+        }
+
         private static void CreateBootSceneIfMissing(GameConfig gameConfig)
         {
             if (File.Exists(BootScenePath))
@@ -102,56 +159,6 @@ namespace Toypocalypse.Game.Editor
             var bootstrap = bootstrapObject.AddComponent<GameBootstrap>();
             bootstrap.EditorSetConfig(gameConfig);
             EditorSceneManager.SaveScene(scene, BootScenePath);
-        }
-
-        private static void CreateRunSceneIfMissing()
-        {
-            if (File.Exists(RunScenePath))
-            {
-                return;
-            }
-
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-            // Placeholder camera at the GDD angle (about 55 degrees from above); replaced by the player camera rig in M1.
-            var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
-            var camera = cameraObject.AddComponent<Camera>();
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.16f, 0.14f, 0.2f);
-            cameraObject.transform.SetPositionAndRotation(new Vector3(0f, 14f, -10f), Quaternion.Euler(55f, 0f, 0f));
-
-            var lightObject = new GameObject("Directional Light");
-            var light = lightObject.AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.intensity = 1.2f;
-            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-
-            EditorSceneManager.SaveScene(scene, RunScenePath);
-        }
-
-        private static T LoadOrCreate<T>(string path) where T : ScriptableObject
-        {
-            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
-            if (asset != null)
-            {
-                return asset;
-            }
-
-            asset = ScriptableObject.CreateInstance<T>();
-            AssetDatabase.CreateAsset(asset, path);
-            return asset;
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path))
-            {
-                return;
-            }
-
-            string parent = Path.GetDirectoryName(path).Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
     }
 

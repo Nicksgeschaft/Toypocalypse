@@ -5,8 +5,13 @@
         "Toypocalypse.Core",
         "Toypocalypse.Core.Editor",
         "Toypocalypse.Net",
+        "Toypocalypse.Enemies",
+        "Toypocalypse.Weapons",
+        "Toypocalypse.Player",
         "Toypocalypse.Game",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.Netcode.Runtime",
+        "Unity.Mathematics"
     ],
     "includePlatforms": [
         "Editor"

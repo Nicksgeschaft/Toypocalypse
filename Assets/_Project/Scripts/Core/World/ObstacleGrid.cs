@@ -20,6 +20,15 @@ namespace Toypocalypse.Core
         OutOfBounds = 1 << 2,
     }
 
+    public static class CellMasks
+    {
+        /// <summary>Cells players and walking enemies cannot enter.</summary>
+        public const byte Walkers = (byte)(CellFlags.Structure | CellFlags.Barrier | CellFlags.OutOfBounds);
+
+        /// <summary>Cells flying enemies and projectiles cannot enter.</summary>
+        public const byte Flyers = (byte)(CellFlags.Barrier | CellFlags.OutOfBounds);
+    }
+
     /// <summary>
     /// Baked walkability grid of a level, in the XZ plane. Created by an editor tool from the level's colliders;
     /// read by the flow field, enemy movement and the host's player movement check.
@@ -70,6 +79,11 @@ namespace Toypocalypse.Core
             }
 
             return (CellFlags)cells[cell.y * width + cell.x];
+        }
+
+        public bool IsBlocked(float2 worldXZ, byte mask)
+        {
+            return ((byte)GetFlags(WorldToCell(worldXZ)) & mask) != 0;
         }
 
 #if UNITY_EDITOR

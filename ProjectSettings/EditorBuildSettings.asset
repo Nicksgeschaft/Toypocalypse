@@ -9,7 +9,7 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Boot.unity
     guid: b132b1b140768e64aa17b38295777ccc
   - enabled: 1
-    path: Assets/_Project/Scenes/Run.unity
-    guid: 477de95c55892a24aa03068d99a65126
+    path: Assets/_Project/Scenes/KidsRoom.unity
+    guid: 2c8972b5f0aae344299028876f475876
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

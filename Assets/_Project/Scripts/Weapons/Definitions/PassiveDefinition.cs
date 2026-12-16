@@ -27,6 +27,11 @@ namespace Toypocalypse.Weapons
         public bool InStartPool => inStartPool;
 
         /// <summary>The stat modifier of this passive at <paramref name="level"/> (1..5).</summary>
+        public float TotalBonusAtLevel(int level)
+        {
+            return totalBonusPerLevel[Mathf.Clamp(level, 1, MaxLevel) - 1];
+        }
+
         public StatModifier ModifierAtLevel(int level)
         {
             int index = Mathf.Clamp(level, 1, MaxLevel) - 1;

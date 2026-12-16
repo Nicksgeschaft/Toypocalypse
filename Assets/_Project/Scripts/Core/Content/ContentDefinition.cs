@@ -21,6 +21,9 @@ namespace Toypocalypse.Core
         [SerializeField, TextArea(2, 6), Tooltip("English description shown in game.")]
         private string description;
 
+        [SerializeField, Tooltip("Icon in the HUD and on level-up cards. Optional: without one the UI shows a placeholder tile with the initials.")]
+        private Sprite icon;
+
         private ContentId cachedId;
         private string cachedIdSource;
 
@@ -29,6 +32,8 @@ namespace Toypocalypse.Core
         public string DisplayName => displayName;
 
         public string Description => description;
+
+        public Sprite Icon => icon;
 
         public ContentId Id
         {

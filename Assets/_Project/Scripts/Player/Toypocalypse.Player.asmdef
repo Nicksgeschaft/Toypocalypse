@@ -9,7 +9,8 @@
         "Unity.Mathematics",
         "Unity.Collections",
         "Unity.InputSystem",
-        "Unity.Netcode.Runtime"
+        "Unity.Netcode.Runtime",
+        "Unity.Burst"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

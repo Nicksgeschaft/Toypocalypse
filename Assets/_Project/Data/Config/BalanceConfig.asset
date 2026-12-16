@@ -27,6 +27,7 @@ MonoBehaviour:
   maxLevel: 99
   cardsPerLevelUp: 3
   levelUpChoiceTime: 30
+  levelUpResumeTime: 1
   goldPerLevelUp: 10
   weaponSlots: 5
   startPassiveSlots: 3

@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0051bc82607bb224282a6cc29fcf7380, type: 3}
+  m_Name: KidsRoomWaves
+  m_EditorClassIdentifier: Toypocalypse.Enemies::Toypocalypse.Enemies.WaveTable
+  id: wave.kids_room
+  displayName: Kid's Room Waves
+  description: Wave curve of the GDD (1 player); elites, mini-bosses and the boss
+    follow in M3.
+  segments:
+  - StartTime: 0
+    EndTime: 120
+    TargetCountStart: 40
+    TargetCountEnd: 120
+    Tier: 0
+    EliteInterval: 0
+    Mix:
+    - Enemy: {fileID: 11400000, guid: 7b0fd5f508c98fe479168a976a3c0625, type: 2}
+      Weight: 3
+    - Enemy: {fileID: 11400000, guid: 226751c0573796243a5e2464a032355c, type: 2}
+      Weight: 1
+  - StartTime: 120
+    EndTime: 300
+    TargetCountStart: 120
+    TargetCountEnd: 220
+    Tier: 0
+    EliteInterval: 0
+    Mix:
+    - Enemy: {fileID: 11400000, guid: 7b0fd5f508c98fe479168a976a3c0625, type: 2}
+      Weight: 3
+    - Enemy: {fileID: 11400000, guid: 226751c0573796243a5e2464a032355c, type: 2}
+      Weight: 1.5
+    - Enemy: {fileID: 11400000, guid: 4d6b55d4a50e5e74aa51e0626bc89389, type: 2}
+      Weight: 1
+  - StartTime: 300
+    EndTime: 480
+    TargetCountStart: 220
+    TargetCountEnd: 320
+    Tier: 0
+    EliteInterval: 0
+    Mix:
+    - Enemy: {fileID: 11400000, guid: 7b0fd5f508c98fe479168a976a3c0625, type: 2}
+      Weight: 3
+    - Enemy: {fileID: 11400000, guid: 226751c0573796243a5e2464a032355c, type: 2}
+      Weight: 2
+    - Enemy: {fileID: 11400000, guid: 4d6b55d4a50e5e74aa51e0626bc89389, type: 2}
+      Weight: 1.5
+  - StartTime: 480
+    EndTime: 720
+    TargetCountStart: 320
+    TargetCountEnd: 450
+    Tier: 1
+    EliteInterval: 0
+    Mix:
+    - Enemy: {fileID: 11400000, guid: 7b0fd5f508c98fe479168a976a3c0625, type: 2}
+      Weight: 3
+    - Enemy: {fileID: 11400000, guid: 226751c0573796243a5e2464a032355c, type: 2}
+      Weight: 2
+    - Enemy: {fileID: 11400000, guid: 4d6b55d4a50e5e74aa51e0626bc89389, type: 2}
+      Weight: 2
+  - StartTime: 720
+    EndTime: 900
+    TargetCountStart: 450
+    TargetCountEnd: 550
+    Tier: 2
+    EliteInterval: 0
+    Mix:
+    - Enemy: {fileID: 11400000, guid: 7b0fd5f508c98fe479168a976a3c0625, type: 2}
+      Weight: 3
+    - Enemy: {fileID: 11400000, guid: 226751c0573796243a5e2464a032355c, type: 2}
+      Weight: 2
+    - Enemy: {fileID: 11400000, guid: 4d6b55d4a50e5e74aa51e0626bc89389, type: 2}
+      Weight: 2
+  events: []

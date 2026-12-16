@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 802ca0d839b82c84a9366b9cb7137dcc, type: 3}
+  m_Name: NailVolley
+  m_EditorClassIdentifier: Toypocalypse.Weapons::Toypocalypse.Weapons.WeaponDefinition
+  id: weapon.nail_volley
+  displayName: Nail Volley
+  description: Rivet fires volleys of electric nails where she aims. Each nail hits
+    the first enemy.
+  icon: {fileID: 0}
+  behavior: 0
+  isSignature: 1
+  isEvolution: 0
+  isCoopWeapon: 0
+  inStartPool: 0
+  followsAim: 1
+  levels:
+  - Cooldown: 2.5
+    Damage: 20
+    Count: 3
+    Range: 1500
+    Area: 45
+    Duration: 0
+    Speed: 3500
+    Pierce: 0
+    Interval: 0.2
+    Spread: 6
+    Knockback: 150
+    Extra: 0
+  - Cooldown: 2.5
+    Damage: 20
+    Count: 4
+    Range: 1500
+    Area: 45
+    Duration: 0
+    Speed: 3500
+    Pierce: 0
+    Interval: 0.2
+    Spread: 6
+    Knockback: 150
+    Extra: 0
+  - Cooldown: 2.5
+    Damage: 20
+    Count: 5
+    Range: 1500
+    Area: 45
+    Duration: 0
+    Speed: 3500
+    Pierce: 0
+    Interval: 0.2
+    Spread: 6
+    Knockback: 150
+    Extra: 0
+  - Cooldown: 2.5
+    Damage: 20
+    Count: 6
+    Range: 1500
+    Area: 45
+    Duration: 0
+    Speed: 3500
+    Pierce: 0
+    Interval: 0.2
+    Spread: 6
+    Knockback: 150
+    Extra: 0
+  - Cooldown: 2.5
+    Damage: 20
+    Count: 7
+    Range: 1500
+    Area: 45
+    Duration: 0
+    Speed: 3500
+    Pierce: 0
+    Interval: 0.2
+    Spread: 6
+    Knockback: 150
+    Extra: 0
+  projectileMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  projectileMaterial: {fileID: 2100000, guid: c4da84f6b70b04449af8a499b0e1a621, type: 2}
+  projectileScale: {x: 0.08, y: 0.08, z: 0.6}
+  projectileHeight: 0.7
+  projectileBundle:
+    Count: 4
+    LaneOffset: 0.18
+    Spacing: 1.75
+    Jitter: 0.04
+    Tints:
+    - {r: 0.1, g: 0.85, b: 1, a: 1}
+    - {r: 1, g: 0.8, b: 0.1, a: 1}
+  evolution: {fileID: 0}
+  evolutionPassive: {fileID: 11400000, guid: a3ce104b019eea04fa55e866cb271053, type: 2}

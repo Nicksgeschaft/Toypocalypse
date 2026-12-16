@@ -13,6 +13,19 @@ MonoBehaviour:
   m_Name: ContentDatabase
   m_EditorClassIdentifier: Toypocalypse.Core::Toypocalypse.Core.ContentDatabase
   definitions:
+  - {fileID: 11400000, guid: 842ec8f601cd36444b3bb3ca73fd747c, type: 2}
   - {fileID: 11400000, guid: f8a224c2464d36943a8bd9cde0908a5c, type: 2}
   - {fileID: 11400000, guid: 6e9f43003d905b74581361f35c7e35c3, type: 2}
   - {fileID: 11400000, guid: 412b557d86f18dc459c4c30349a453f3, type: 2}
+  - {fileID: 11400000, guid: 4d6b55d4a50e5e74aa51e0626bc89389, type: 2}
+  - {fileID: 11400000, guid: 7b0fd5f508c98fe479168a976a3c0625, type: 2}
+  - {fileID: 11400000, guid: 226751c0573796243a5e2464a032355c, type: 2}
+  - {fileID: 11400000, guid: dfce134c380fa2a4ca2780227d738663, type: 2}
+  - {fileID: 11400000, guid: 95ddb5753b8e3d744a9149defecbe1c2, type: 2}
+  - {fileID: 11400000, guid: c7332fde08ff72245ba87db36d6b724a, type: 2}
+  - {fileID: 11400000, guid: a3ce104b019eea04fa55e866cb271053, type: 2}
+  - {fileID: 11400000, guid: 6e77ba349aad4f14da7cce2165644b2f, type: 2}
+  - {fileID: 11400000, guid: 2b85a6d5e62801e489a40cbe7ab46908, type: 2}
+  - {fileID: 11400000, guid: 25e0f53536a2aea45b35ed6162bf5a89, type: 2}
+  - {fileID: 11400000, guid: cf743b3b883244c468e70910e3b2f26c, type: 2}
+  - {fileID: 11400000, guid: 3e157acbc2c57d247958d4f8459ffa4c, type: 2}

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b421250f08b6614bbf8a3ac01df8894, type: 3}
+  m_Name: RunPresentation
+  m_EditorClassIdentifier: Toypocalypse.Game::Toypocalypse.Game.RunPresentationConfig
+  orbMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  orbMaterial: {fileID: 2100000, guid: 7f8b5d2c576cd2c43997104b15403a0c, type: 2}
+  orbColors:
+  - {r: 0.35, g: 0.85, b: 1, a: 1}
+  - {r: 0.45, g: 1, b: 0.45, a: 1}
+  - {r: 1, g: 0.5, b: 1, a: 1}
+  orbScale: 0.22
+  orbHeight: 0.3
+  tierTint: {r: 1, g: 0.35, b: 0.35, a: 1}
+  healCardTitle: Patch Up
+  healCardDescription: Heal 25% of your max health.
+  goldCardTitle: Pocket Money
+  goldCardDescription: Gain 25 gold.
+  newCardLabel: New!
+  levelCardLabel: Level {0}
+  damageNumberPool: 48
+  damageNumbersPerTick: 6
+  damageColor: {r: 1, g: 1, b: 1, a: 1}
+  critColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+  damageFontSize: 18
+  critFontSize: 26
+  damageNumberLifetime: 0.7
+  damageNumberRise: 1.5
+  damageNumberHeight: 1.2
